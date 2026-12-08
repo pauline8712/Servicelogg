@@ -1,8 +1,16 @@
 # 05 – Design
 
 ## Skisser
-<!-- Lägg in foton av dina pappersskisser i mappen docs/05-design/skisser/ och länka dem här, t.ex.: -->
-<!-- ![Skiss lista och nytt problem](skisser/skiss-1.jpg) -->
+Grova skisser av de viktigaste vyerna, med anteckningar om vilka kundsvar som styrde designen.
+
+### Skiss 1 – Lista och nytt problem (besättning)
+![Skiss 1](skisser/skiss-1-lista-och-nytt-problem.png)
+
+### Skiss 2 – Skiftledarens vy och stänga problem
+![Skiss 2](skisser/skiss-2-skiftledare.png)
+
+### Skiss 3 – Överlämning och publik avgångssida
+![Skiss 3](skisser/skiss-3-overlamning-och-publik-sida.png)
 
 ## Wireframes
 Wireframes för sju vyer. Vy-id:n (V-1 till V-7) är samma som i [04 – User stories](../04-user-stories.md).
