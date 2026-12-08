@@ -12,5 +12,5 @@ Logg för serviceproblem per avgång. Fiktivt case inspirerat av Stena Line, byg
 - [AI-logg](docs/ai-logg.md)
 
 ## Länkar
-- Klickbar prototyp: _kommer_
+- Klickbar prototyp: https://pauline8712.github.io/Servicelogg/05-design/prototyp/
 - GitHub Project: _kommer_

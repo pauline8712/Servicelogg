@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicelogg – klickbar prototyp</title>
+<style>
+  :root {
+    --ink: #222; --muted: #6b6b6b; --line: #bdbdbd; --soft: #f1f1f1; --bg: #e4e4e4;
+    --hog: #b3261e; --medel: #8a6d00; --lag: #4a4a4a; --ok: #1e6b3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  .layout { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px 16px; flex-wrap: wrap; }
+
+  /* Guide */
+  .guide { width: 340px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-size: 14px; line-height: 1.45; }
+  .guide h1 { font-size: 18px; margin: 0 0 4px; }
+  .guide p.small { color: var(--muted); margin: 0 0 14px; font-size: 13px; }
+  .flow { border-top: 1px solid var(--soft); padding: 10px 0; }
+  .flow h2 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; align-items: center; }
+  .flow ol { margin: 4px 0 0; padding-left: 18px; color: #333; }
+  .flow button { font-size: 12px; padding: 4px 10px; }
+
+  /* Phone frame */
+  .phone { width: 390px; min-height: 780px; background: #fff; border: 2px solid #9a9a9a; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .viewlabel { position: absolute; top: 8px; right: 14px; font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+  header.bar { background: var(--soft); border-bottom: 1px solid var(--line); padding: 26px 16px 12px; }
+  header.bar .top { display: flex; justify-content: space-between; align-items: center; }
+  header.bar h2 { font-size: 18px; margin: 0; }
+  header.bar .who { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  main { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+  button { font: inherit; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; }
+  button.link { border: none; background: none; padding: 0; text-decoration: underline; color: var(--ink); font-size: 13px; }
+  button.danger { border-color: var(--hog); color: var(--hog); }
+  button:focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+
+  label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+  input, textarea, select { font: inherit; width: 100%; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; }
+  textarea { min-height: 84px; resize: vertical; }
+  .field.err input, .field.err textarea, .field.err .sevs { border-color: var(--hog); }
+  .errmsg { color: var(--hog); font-size: 13px; }
+  .sevs { display: flex; gap: 6px; border: 1.5px solid transparent; border-radius: 8px; }
+  .sevs label { flex: 1; font-weight: 500; border: 1.5px solid var(--line); border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; margin: 0; }
+  .sevs input { display: none; }
+  .sevs input:checked + span { font-weight: 700; }
+  .sevs label:has(input:checked) { border-color: var(--ink); background: var(--soft); }
+
+  .card { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fff; }
+  .card.clickable { cursor: pointer; }
+  .card.clickable:hover { border-color: var(--ink); }
+  .card .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .card .title { font-weight: 600; }
+  .card .head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .badge { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 6px; border: 1.5px solid; white-space: nowrap; }
+  .b-Hög { color: var(--hog); border-color: var(--hog); }
+  .b-Medel { color: var(--medel); border-color: var(--medel); }
+  .b-Låg { color: var(--lag); border-color: var(--lag); }
+  .flag { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: #fff; background: var(--hog); border-radius: 4px; padding: 2px 6px; }
+  .note { font-size: 13px; background: var(--soft); border-radius: 6px; padding: 8px 10px; color: #333; }
+  .handover { border: 1.5px dashed var(--ink); border-radius: 8px; padding: 10px 12px; background: #fafafa; }
+  .handover .title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 4px; }
+  dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .toast { background: var(--ok); color: #fff; border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+  .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
+  .modal { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .modal h3 { margin: 0; font-size: 17px; }
+  .public-head { background: #fff; border-bottom: 3px solid var(--ink); padding: 26px 16px 12px; }
+  .public-head .brand { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .msg { border-left: 4px solid var(--ink); padding: 6px 10px; background: var(--soft); border-radius: 0 6px 6px 0; }
+  .msg .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .msgtext { white-space: pre-wrap; word-break: break-word; }
+  .counter { font-size: 12px; color: var(--muted); text-align: right; }
+  .login-demo { border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .login-demo button { text-align: left; }
+  .login-demo small { color: var(--muted); display: block; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="guide" aria-label="Guide till prototypen">
+    <h1>Servicelogg – prototyp</h1>
+    <p class="small">Klickbar prototyp för Del A. Ingen riktig data sparas – allt nollställs när sidan laddas om. Välj ett flöde nedan eller börja på inloggningen.</p>
+
+    <div class="flow">
+      <h2>Besättning (Ahmed) <button onclick="startFlow('ahmed')">Starta</button></h2>
+      <ol><li>Logga in</li><li>Se öppna problem på fartyget</li><li>Nytt problem → fyll i → Spara</li><li>Problemet syns i listan</li></ol>
+    </div>
+    <div class="flow">
+      <h2>Hamnpersonal (Lena) <button onclick="startFlow('lena')">Starta</button></h2>
+      <ol><li>Logga in</li><li>Se öppna problem i terminalen (bara sin terminal)</li><li>Nytt problem → Spara</li></ol>
+    </div>
+    <div class="flow">
+      <h2>Skiftledare (Maria) <button onclick="startFlow('maria')">Starta</button></h2>
+      <ol><li>Logga in → läs överlämningen</li><li>Öppna problemet markerat "Öppet &gt; 1 skift"</li><li>Stäng problemet</li><li>Passagerarmeddelanden → Publicera → Visa publik sida</li><li>Skriv överlämning → Spara</li></ol>
+    </div>
+    <div class="flow">
+      <h2>Ruttansvarig (Johan) <button onclick="startFlow('johan')">Starta</button></h2>
+      <ol><li>Logga in</li><li>Se alla problem på rutten, filtrera på fartyg/terminal</li><li>Öppna ett problem (bara läsa)</li></ol>
+    </div>
+    <div class="flow">
+      <h2>Passagerare <button onclick="startFlow('public')">Starta</button></h2>
+      <ol><li>Öppna avgångens publika sida (utan inloggning)</li><li>Läs meddelanden</li></ol>
+    </div>
+  </aside>
+
+  <div class="phone" id="phone" role="application" aria-live="polite"></div>
+</div>
+
+<script>
+// ---------- Data (påhittad) ----------
+const USERS = {
+  ahmed: { name: 'Ahmed Karimi', role: 'besattning', roleLabel: 'Besättning', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'ahmed@servicelogg.test' },
+  lena:  { name: 'Lena Johansson', role: 'hamn', roleLabel: 'Hamnpersonal', unit: 'terminal', unitLabel: 'Terminal Göteborg', email: 'lena@servicelogg.test' },
+  maria: { name: 'Maria Lindqvist', role: 'skiftledare', roleLabel: 'Skiftledare', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'maria@servicelogg.test' },
+  johan: { name: 'Johan Berg', role: 'rutt', roleLabel: 'Ruttansvarig', unit: 'all', unitLabel: 'Rutt Göteborg–Kiel', email: 'johan@servicelogg.test' },
+};
+const DEPARTURES = {
+  ship: ['Göteborg → Kiel 8 dec 18:45', 'Kiel → Göteborg 9 dec 18:45'],
+  terminal: ['Göteborg → Kiel 8 dec 18:45', 'Göteborg → Frederikshavn 8 dec 20:00'],
+};
+const SHIFT_HOURS = 12;
+const SEV_ORDER = { 'Hög': 0, 'Medel': 1, 'Låg': 2 };
+
+let state;
+function resetState() {
+  state = {
+    user: null, view: 'login', selected: null, toast: null, modal: null, errors: {}, form: {}, filter: 'all', fromStaff: false,
+    problems: [
+      { id: 1, unit: 'ship', plats: 'Däck 7, hytt 7214', beskr: 'Duschen fungerar inte. Passagerare har klagat två gånger.', sev: 'Hög', hoursAgo: 14, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 2, unit: 'ship', plats: 'Restaurang', beskr: 'Kortläsaren vid kassa 2 är trasig, lång kö.', sev: 'Medel', hoursAgo: 2, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 3, unit: 'ship', plats: 'Bildäck', beskr: 'Skylten till trappa B saknas.', sev: 'Låg', hoursAgo: 5, by: 'Maria Lindqvist', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 4, unit: 'ship', plats: 'Däck 9, hytt 9102', beskr: 'Passagerare klagar på ljud från ventilationen.', sev: 'Medel', hoursAgo: 1, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 5, unit: 'terminal', plats: 'Incheckning', beskr: 'Automat 3 skriver inte ut boardingkort.', sev: 'Hög', hoursAgo: 3, by: 'Lena Johansson', dep: DEPARTURES.terminal[0], status: 'Öppen' },
+      { id: 6, unit: 'terminal', plats: 'Väntehall', beskr: 'Skärmen visar fel avgångstid för Frederikshavn.', sev: 'Medel', hoursAgo: 6, by: 'Lena Johansson', dep: DEPARTURES.terminal[1], status: 'Öppen' },
+    ],
+    handover: { text: 'Hytt 7214: dusch trasig sedan i går, tekniker är meddelad men inte varit här. Kortläsaren i restaurangen krånglar fortfarande.', by: 'Erik Holm', time: '06:58' },
+    messages: [
+      { id: 1, text: 'Välkommen ombord! Restaurangen öppnar kl. 19:15.', time: '18:20' },
+    ],
+    nextId: 7, nextMsgId: 2,
+  };
+}
+
+// ---------- Helpers ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = h => h < 1 ? 'nyss' : `för ${h} h sedan`;
+const isOverdue = p => p.sev === 'Hög' && p.hoursAgo > SHIFT_HOURS && p.status === 'Öppen';
+const canLog = u => ['besattning', 'hamn', 'skiftledare'].includes(u.role);
+const isLead = u => u.role === 'skiftledare';
+
+function visibleProblems() {
+  const u = state.user;
+  let list = state.problems.filter(p => p.status === 'Öppen');
+  if (u.unit === 'all') { if (state.filter !== 'all') list = list.filter(p => p.unit === state.filter); }
+  else list = list.filter(p => p.unit === u.unit);
+  return list.sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev] || b.hoursAgo - a.hoursAgo);
+}
+
+function go(view, extra = {}) {
+  Object.assign(state, { view, errors: {}, modal: null }, extra);
+  render();
+  const ph = document.getElementById('phone'); ph.scrollIntoView({ block: 'nearest' });
+}
+function login(id) { state.user = USERS[id]; state.filter = 'all'; go('list', { toast: null }); }
+function logout() { state.user = null; go('login', { toast: null }); }
+function startFlow(id) { resetState(); if (id === 'public') go('public', { fromStaff: false }); else go('login'); }
+
+// ---------- Views ----------
+function staffHeader(title, back) {
+  const u = state.user;
+  return `<header class="bar"><div class="top">
+      ${back ? `<button class="link" onclick="${back}">‹ Tillbaka</button>` : `<h2>${esc(title)}</h2>`}
+      <button class="link" onclick="logout()">Logga ut</button></div>
+      ${back ? `<h2 style="margin-top:8px">${esc(title)}</h2>` : ''}
+      <div class="who">${esc(u.name)} · ${esc(u.roleLabel)} · ${esc(u.unitLabel)}</div></header>`;
+}
+
+const VIEWS = {
+  login() {
+    return `<div class="viewlabel">V-1</div>
+    <header class="bar"><h2>Servicelogg</h2><div class="who">Logga in med ditt jobbkonto</div></header>
+    <main>
+      <div><label for="em">E-post</label><input id="em" type="email" placeholder="namn@foretag.se"></div>
+      <div><label for="pw">Lösenord</label><input id="pw" type="password" placeholder="••••••••"></div>
+      ${state.errors.login ? `<div class="errmsg">${state.errors.login}</div>` : ''}
+      <button class="primary" onclick="tryLogin()">Logga in</button>
+      <div class="login-demo">
+        <div class="section-title">Prototyp: logga in som</div>
+        ${Object.entries(USERS).map(([id, u]) => `<button onclick="login('${id}')">${esc(u.name)}<small>${esc(u.roleLabel)} · ${esc(u.unitLabel)}</small></button>`).join('')}
+      </div>
+    </main>`;
+  },
+
+  list() {
+    const u = state.user, list = visibleProblems();
+    const title = u.unit === 'all' ? 'Alla öppna problem' : 'Öppna problem';
+    return `<div class="viewlabel">V-2</div>${staffHeader(title)}
+    <main>
+      ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+      ${isLead(u) && state.handover ? `<div class="handover"><div class="title">Överlämning från förra skiftet</div><div class="msgtext">${esc(state.handover.text)}</div><div class="card meta" style="border:none;padding:0;margin-top:4px">${esc(state.handover.by)} · kl. ${esc(state.handover.time)}</div></div>` : ''}
+      ${isLead(u) ? `<div class="row"><button onclick="go('handover')">Skriv överlämning</button><button onclick="go('messages')">Passagerar­meddelanden</button></div>` : ''}
+      ${u.unit === 'all' ? `<div><label for="flt">Visa</label><select id="flt" onchange="state.filter=this.value;render()">
+          <option value="all" ${state.filter === 'all' ? 'selected' : ''}>Hela rutten</option>
+          <option value="ship" ${state.filter === 'ship' ? 'selected' : ''}>M/S Nordvind</option>
+          <option value="terminal" ${state.filter === 'terminal' ? 'selected' : ''}>Terminal Göteborg</option></select></div>
+          <div class="note">Du har läsbehörighet. Du kan inte logga, ändra eller stänga problem.</div>` : ''}
+      ${canLog(u) ? `<button class="primary" onclick="newProblem()">+ Nytt problem</button>` : ''}
+      <div class="section-title">${list.length} öppna · Hög först</div>
+      ${list.length ? list.map(p => `
+        <div class="card clickable" onclick="go('detail',{selected:${p.id}})" role="button" tabindex="0">
+          <div class="head"><div class="title">${esc(p.plats)}</div><span class="badge b-${p.sev}">${p.sev}</span></div>
+          <div>${esc(p.beskr)}</div>
+          <div class="meta">${esc(p.by)} · ${ago(p.hoursAgo)}${u.unit === 'all' ? ' · ' + (p.unit === 'ship' ? 'M/S Nordvind' : 'Terminal Göteborg') : ''}</div>
+          ${isLead(u) && isOverdue(p) ? `<span class="flag">Öppet &gt; 1 skift</span>` : ''}
+        </div>`).join('') : `<div class="empty">Inga öppna problem</div>`}
+    </main>`;
+  },
+
+  newProblem() {
+    const u = state.user, f = state.form, e = state.errors;
+    const deps = DEPARTURES[u.unit];
+    return `<div class="viewlabel">V-3</div>${staffHeader('Nytt problem', "go('list')")}
+    <main>
+      <div><label for="dep">Avgång</label><select id="dep">${deps.map(d => `<option ${f.dep === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+      <div class="field ${e.plats ? 'err' : ''}"><label for="plats">Plats</label><input id="plats" value="${esc(f.plats || '')}" placeholder="${u.unit === 'ship' ? 'T.ex. Däck 7, hytt 7214 eller Restaurang' : 'T.ex. Incheckning eller Väntehall'}"></div>
+      <div class="field ${e.beskr ? 'err' : ''}"><label for="beskr">Beskrivning</label><textarea id="beskr" placeholder="Vad är problemet? Skriv gärna om en passagerare har påpekat det.">${esc(f.beskr || '')}</textarea></div>
+      <div class="field ${e.sev ? 'err' : ''}"><label>Svårighetsgrad</label><div class="sevs">
+        ${['Låg', 'Medel', 'Hög'].map(s => `<label><input type="radio" name="sev" value="${s}" ${f.sev === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}
+      </div></div>
+      ${Object.keys(e).length ? `<div class="errmsg">Fyll i plats, beskrivning och svårighetsgrad.</div>` : ''}
+      <button class="primary" onclick="saveProblem()">Spara</button>
+      <button onclick="go('list')">Avbryt</button>
+    </main>`;
+  },
+
+  detail() {
+    const u = state.user, p = state.problems.find(x => x.id === state.selected);
+    return `<div class="viewlabel">V-4</div>${staffHeader('Problem #' + p.id, "go('list')")}
+    <main>
+      <div class="head" style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:17px">${esc(p.plats)}</strong><span class="badge b-${p.sev}">${p.sev}</span></div>
+      ${isLead(u) && isOverdue(p) ? `<span class="flag" style="align-self:flex-start">Öppet &gt; 1 skift</span>` : ''}
+      <dl>
+        <dt>Beskrivning</dt><dd>${esc(p.beskr)}</dd>
+        <dt>Avgång</dt><dd>${esc(p.dep)}</dd>
+        <dt>Status</dt><dd>${esc(p.status)}</dd>
+        <dt>Loggat av</dt><dd>${esc(p.by)}</dd>
+        <dt>Loggat</dt><dd>${ago(p.hoursAgo)}</dd>
+        ${p.closedBy ? `<dt>Stängt av</dt><dd>${esc(p.closedBy)}</dd>` : ''}
+        ${p.comment ? `<dt>Kommentar</dt><dd>${esc(p.comment)}</dd>` : ''}
+      </dl>
+      ${isLead(u) && p.status === 'Öppen' ? `<button class="primary" onclick="state.modal='close';render()">Stäng problemet</button>` : ''}
+      ${u.role === 'rutt' ? `<div class="note">Du har läsbehörighet och kan inte ändra eller stänga problemet.</div>` : ''}
+      ${['besattning', 'hamn'].includes(u.role) ? `<div class="note">Skiftledaren stänger problemet när det är åtgärdat.</div>` : ''}
+    </main>
+    ${state.modal === 'close' ? `<div class="modal-bg"><div class="modal" role="dialog" aria-label="Stäng problemet">
+      <h3>Stäng problemet?</h3>
+      <div><label for="cmt">Vad gjordes? (valfritt)</label><textarea id="cmt" placeholder="T.ex. Tekniker bytte blandaren"></textarea></div>
+      <button class="primary" onclick="closeProblem()">Ja, stäng</button>
+      <button onclick="state.modal=null;render()">Avbryt</button>
+    </div></div>` : ''}`;
+  },
+
+  handover() {
+    const open = state.problems.filter(p => p.status === 'Öppen' && p.unit === 'ship').sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev]);
+    return `<div class="viewlabel">V-5</div>${staffHeader('Överlämning', "go('list')")}
+    <main>
+      <div class="section-title">${open.length} öppna problem lämnas över</div>
+      ${open.length ? open.map(p => `<div class="card"><div class="head"><div class="title">${esc(p.plats)}</div><span class="badge b-${p.sev}">${p.sev}</span></div><div class="meta">${esc(p.beskr)}</div></div>`).join('') : `<div class="empty">Inga öppna problem</div>`}
+      <div class="field ${state.errors.ho ? 'err' : ''}"><label for="ho">Kommentar till nästa skift</label><textarea id="ho" placeholder="Vad behöver nästa skiftledare veta?"></textarea></div>
+      ${state.errors.ho ? `<div class="errmsg">Skriv en kommentar till nästa skift.</div>` : ''}
+      <button class="primary" onclick="saveHandover()">Spara överlämning</button>
+    </main>`;
+  },
+
+  messages() {
+    return `<div class="viewlabel">V-6</div>${staffHeader('Passagerarmeddelanden', "go('list')")}
+    <main>
+      <div class="note">Avgång: ${esc(DEPARTURES.ship[0])}. Meddelanden syns för alla på avgångens publika sida.</div>
+      <div class="field ${state.errors.msg ? 'err' : ''}"><label for="msg">Nytt meddelande</label>
+        <textarea id="msg" maxlength="600" oninput="document.getElementById('cnt').textContent=this.value.length+' / 500'" placeholder="T.ex. Restaurangen öppnar 30 minuter senare.">${esc(state.form.msg || '')}</textarea>
+        <div class="counter" id="cnt">${(state.form.msg || '').length} / 500</div></div>
+      ${state.errors.msg ? `<div class="errmsg">${state.errors.msg}</div>` : ''}
+      ${state.modal === 'preview' ? `<div class="section-title">Förhandsgranskning</div><div class="msg"><div class="msgtext">${esc(state.form.msg)}</div><div class="meta">Publiceras nu</div></div>` : ''}
+      <div class="row"><button onclick="previewMsg()">Förhandsgranska</button><button class="primary" onclick="publishMsg()">Publicera</button></div>
+      ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+      <div class="section-title">Publicerade (${state.messages.length})</div>
+      ${state.messages.length ? state.messages.slice().reverse().map(m => `<div class="card"><div class="msgtext">${esc(m.text)}</div><div class="meta">kl. ${esc(m.time)}</div><button class="link" style="margin-top:6px" onclick="removeMsg(${m.id})">Ta bort</button></div>`).join('') : `<div class="empty">Inga meddelanden</div>`}
+      <button onclick="go('public',{fromStaff:true,toast:null})">Visa publik sida ›</button>
+    </main>`;
+  },
+
+  public() {
+    return `<div class="viewlabel">V-7</div>
+    <div class="public-head"><div class="brand">Din avgång · publik sida</div><h2 style="margin:4px 0 0">Göteborg → Kiel</h2><div class="who" style="font-size:13px;color:var(--muted)">8 december · avgår 18:45 · M/S Nordvind</div></div>
+    <main>
+      <div class="section-title">Meddelanden ombord</div>
+      ${state.messages.length ? state.messages.slice().reverse().map(m => `<div class="msg"><div class="msgtext">${esc(m.text)}</div><div class="meta">kl. ${esc(m.time)}</div></div>`).join('') : `<div class="empty">Inga meddelanden för den här avgången</div>`}
+      <div class="note">Sidan visar bara meddelanden. Ingen inloggning behövs.</div>
+      ${state.fromStaff ? `<button onclick="go('messages',{toast:null})">‹ Tillbaka till Servicelogg</button>` : ''}
+    </main>`;
+  },
+};
+
+// ---------- Actions ----------
+function tryLogin() {
+  const em = document.getElementById('em').value.trim().toLowerCase();
+  const hit = Object.entries(USERS).find(([, u]) => u.email === em);
+  if (hit && document.getElementById('pw').value) login(hit[0]);
+  else { state.errors = { login: 'Fel e-post eller lösenord.' }; render(); }
+}
+function newProblem() { state.form = { dep: DEPARTURES[state.user.unit][0] }; go('newProblem', { toast: null }); }
+function saveProblem() {
+  const f = {
+    dep: document.getElementById('dep').value,
+    plats: document.getElementById('plats').value.trim(),
+    beskr: document.getElementById('beskr').value.trim(),
+    sev: (document.querySelector('input[name=sev]:checked') || {}).value,
+  };
+  state.form = f;
+  const e = {}; if (!f.plats) e.plats = 1; if (!f.beskr) e.beskr = 1; if (!f.sev) e.sev = 1;
+  if (Object.keys(e).length) { state.errors = e; render(); return; }
+  state.problems.push({ id: state.nextId++, unit: state.user.unit, ...f, hoursAgo: 0, by: state.user.name, status: 'Öppen' });
+  state.form = {};
+  go('list', { toast: 'Problemet är sparat.' });
+}
+function closeProblem() {
+  const p = state.problems.find(x => x.id === state.selected);
+  p.status = 'Stängd'; p.closedBy = state.user.name; p.comment = document.getElementById('cmt').value.trim();
+  go('list', { toast: `Problem #${p.id} är stängt.` });
+}
+function saveHandover() {
+  const t = document.getElementById('ho').value.trim();
+  if (!t) { state.errors = { ho: 1 }; render(); return; }
+  state.handover = { text: t, by: state.user.name, time: 'nu' };
+  go('list', { toast: 'Överlämningen är sparad och visas för nästa skiftledare.' });
+}
+function readMsg() { state.form.msg = document.getElementById('msg').value; return state.form.msg.trim(); }
+function validMsg(t) {
+  if (!t) return 'Skriv ett meddelande.';
+  if (t.length > 500) return 'Meddelandet får vara högst 500 tecken.';
+  return null;
+}
+function previewMsg() { const t = readMsg(); const err = validMsg(t); state.errors = err ? { msg: err } : {}; state.modal = err ? null : 'preview'; state.toast = null; render(); }
+function publishMsg() {
+  const t = readMsg(); const err = validMsg(t);
+  if (err) { state.errors = { msg: err }; state.modal = null; render(); return; }
+  state.messages.push({ id: state.nextMsgId++, text: t, time: 'nu' });
+  state.form.msg = ''; state.errors = {}; state.modal = null; state.toast = 'Meddelandet är publicerat på den publika sidan.'; render();
+}
+function removeMsg(id) { state.messages = state.messages.filter(m => m.id !== id); state.toast = 'Meddelandet är borttaget.'; render(); }
+
+function render() {
+  const ph = document.getElementById('phone');
+  ph.innerHTML = VIEWS[state.view]();
+  ph.querySelectorAll('.card.clickable').forEach(c => c.addEventListener('keydown', ev => { if (ev.key === 'Enter') c.click(); }));
+}
+
+resetState(); render();
+</script>
+</body>
+</html>
