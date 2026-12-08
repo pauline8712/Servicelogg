@@ -13,4 +13,6 @@ Logg för serviceproblem per avgång. Fiktivt case inspirerat av Stena Line, byg
 
 ## Länkar
 - Klickbar prototyp: https://pauline8712.github.io/Servicelogg/05-design/prototyp/
-- GitHub Project: _kommer_
+- GitHub Project: https://github.com/users/pauline8712/projects/13
+  - Fälten Status, Priority, Size, Typ, Role och Iteration. Fältet heter **Typ** eftersom GitHub reserverar namnet "Type".
+  - Vyer: Board, Tabell (per epic), Roadmap (per iteration) och Must. Skärmdumpar finns i [docs/board](docs/board/).

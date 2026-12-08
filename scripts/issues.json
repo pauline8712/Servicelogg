@@ -1,0 +1,453 @@
+{
+ "epics": [
+  {
+   "key": "E1",
+   "title": "Epic 1: Inloggning och behörighet",
+   "priority": "Must",
+   "size": "L",
+   "body": "## Epic\nEpic 1: Inloggning och behörighet\n\nStories i den här epicen (kopplade som sub-issues):\n- US-1.1: Logga in\n- US-1.2: Se bara mitt fartyg eller min terminal\n- US-1.3: Läsa alla problem på rutten\n- US-1.4: Logga ut\n\nMissbruksberättelser (sub-issues, etikett security):\n- MB-1: Besättning försöker stänga ett problem\n- MB-2: Läsa problem på ett annat fartyg\n- MB-3: Ruttansvarig försöker ändra\n- MB-4: Se interna problem via den publika sidan\n- MB-5: Fel roll publicerar passagerarmeddelande\n- MB-6: Skadlig kod i ett meddelande\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  },
+  {
+   "key": "E2",
+   "title": "Epic 2: Logga problem",
+   "priority": "Must",
+   "size": "L",
+   "body": "## Epic\nEpic 2: Logga problem\n\nStories i den här epicen (kopplade som sub-issues):\n- US-2.1: Logga ett problem\n- US-2.2: Ange plats i fritext\n- US-2.3: Logga ett passagerarklagomål\n- US-2.4: Välja avgång\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  },
+  {
+   "key": "E3",
+   "title": "Epic 3: Följa upp problem",
+   "priority": "Must",
+   "size": "XL",
+   "body": "## Epic\nEpic 3: Följa upp problem\n\nStories i den här epicen (kopplade som sub-issues):\n- US-3.1: Se öppna problem med Hög först\n- US-3.2: Se detaljer om ett problem\n- US-3.3: Stänga ett problem\n- US-3.4: Se problem som legat för länge\n- US-3.5: Filtrera på fartyg eller terminal\n- US-3.6: Tilldela ett problem till en person\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  },
+  {
+   "key": "E4",
+   "title": "Epic 4: Överlämning",
+   "priority": "Must",
+   "size": "L",
+   "body": "## Epic\nEpic 4: Överlämning\n\nStories i den här epicen (kopplade som sub-issues):\n- US-4.1: Skriva överlämning\n- US-4.2: Läsa överlämningen när skiftet börjar\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  },
+  {
+   "key": "E5",
+   "title": "Epic 5: Passagerarmeddelanden",
+   "priority": "Should",
+   "size": "L",
+   "body": "## Epic\nEpic 5: Passagerarmeddelanden\n\nStories i den här epicen (kopplade som sub-issues):\n- US-5.1: Publicera ett passagerarmeddelande\n- US-5.2: Se meddelanden som passagerare\n- US-5.3: Ta bort ett passagerarmeddelande\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  },
+  {
+   "key": "E6",
+   "title": "Epic 6: Medvetet bortvalt",
+   "priority": "Won't",
+   "size": "L",
+   "body": "## Epic\nEpic 6: Medvetet bortvalt\n\nStories i den här epicen (kopplade som sub-issues):\n- US-6.1: E-post när ett problem legat för länge\n- US-6.2: Meddelanden till utvalda passagerare\n\n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n",
+   "typ": "Epic",
+   "labels": [],
+   "role": null
+  }
+ ],
+ "items": [
+  {
+   "key": "US-1.1",
+   "title": "US-1.1: Logga in",
+   "body": "## User story\n**Som** anställd **vill jag** logga in med mitt konto **så att** jag bara ser och gör det min roll får.\n\n**Prioritet:** Must  \n**Use case:** UC-0 – [UC-0](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#use-case-diagram)  \n**Vy:** V-1 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag har ett konto, När jag loggar in med rätt e-post och lösenord, Så kommer jag till listan över öppna problem för mitt fartyg eller min terminal.\n- [ ] Givet att jag skriver fel lösenord, När jag försöker logga in, Så visas \"Fel e-post eller lösenord\" utan att det framgår vilket av dem som var fel.\n",
+   "priority": "Must",
+   "size": "M",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "backend",
+    "frontend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "US-1.2",
+   "title": "US-1.2: Se bara mitt fartyg eller min terminal",
+   "body": "## User story\n**Som** besättning eller hamnpersonal **vill jag** bara se problem för mitt fartyg eller min terminal **så att** listan bara visar det som rör mig.\n\n**Prioritet:** Must  \n**Use case:** UC-2 – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är besättning på fartyg A, När jag öppnar listan, Så ser jag bara problem som hör till fartyg A.\n- [ ] Givet att jag är hamnpersonal i terminal Göteborg, När jag öppnar listan, Så ser jag bara problem som hör till terminal Göteborg.\n",
+   "priority": "Must",
+   "size": "M",
+   "role": "Hamnpersonal",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "US-1.3",
+   "title": "US-1.3: Läsa alla problem på rutten",
+   "body": "## User story\n**Som** ruttansvarig **vill jag** se alla problem på min rutt, både ombord och i terminalerna, **så att** jag får en samlad bild av vad som återkommer.\n\n**Prioritet:** Should  \n**Use case:** UC-2 – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-2, V-4 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är ruttansvarig, När jag öppnar listan, Så ser jag problem från alla fartyg och terminaler på rutten.\n- [ ] Givet att jag är ruttansvarig, När jag öppnar ett problem, Så finns inga knappar för att ändra eller stänga det.\n",
+   "priority": "Should",
+   "size": "S",
+   "role": "Ruttansvarig",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "US-1.4",
+   "title": "US-1.4: Logga ut",
+   "body": "## User story\n**Som** anställd **vill jag** kunna logga ut **så att** ingen annan kan använda mitt konto på en delad enhet.\n\n**Prioritet:** Should  \n**Use case:** UC-0 – [UC-0](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#use-case-diagram)  \n**Vy:** V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är inloggad, När jag väljer \"Logga ut\", Så kommer jag till inloggningssidan och kan inte gå tillbaka till listan utan att logga in igen.\n",
+   "priority": "Should",
+   "size": "XS",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "US-2.1",
+   "title": "US-2.1: Logga ett problem",
+   "body": "## User story\n**Som** besättning eller hamnpersonal **vill jag** logga ett problem med plats, beskrivning och svårighetsgrad **så att** det inte glöms bort.\n\n**Prioritet:** Must  \n**Use case:** UC-1 – [UC-1](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-1-logga-ett-problem)  \n**Vy:** V-3 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är inloggad, När jag fyller i plats, beskrivning och svårighetsgrad och sparar, Så sparas problemet med status Öppen, tid och mitt namn och syns i listan.\n- [ ] Givet att plats, beskrivning eller svårighetsgrad saknas, När jag sparar, Så sparas inget och det tomma fältet markeras.\n- [ ] Givet att sparandet misslyckas, När felmeddelandet visas, Så finns det jag skrev kvar i formuläret.\n",
+   "priority": "Must",
+   "size": "M",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E2"
+  },
+  {
+   "key": "US-2.2",
+   "title": "US-2.2: Ange plats i fritext",
+   "body": "## User story\n**Som** besättning **vill jag** skriva platsen i fritext, till exempel \"Däck 7, hytt 7214\" eller \"Bildäck\", **så att** jag snabbt kan beskriva var problemet finns.\n\n**Prioritet:** Must  \n**Use case:** UC-1 – [UC-1](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-1-logga-ett-problem)  \n**Vy:** V-3 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag loggar ett problem, När jag skriver en plats i fritext, Så sparas platsen precis som jag skrev den och visas i listan.\n",
+   "priority": "Must",
+   "size": "XS",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E2"
+  },
+  {
+   "key": "US-2.3",
+   "title": "US-2.3: Logga ett passagerarklagomål",
+   "body": "## User story\n**Som** besättning **vill jag** logga ett klagomål från en passagerare som ett vanligt problem **så att** det inte bara hamnar på en lapp och glöms bort.\n\n**Prioritet:** Must  \n**Use case:** UC-1 (alternativt flöde 3a) – [UC-1](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-1-logga-ett-problem)  \n**Vy:** V-3 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att en passagerare påpekar ett problem, När jag loggar det, Så hanteras det i samma lista och med samma svårighetsgrader som andra problem.\n- [ ] Givet att jag loggar ett passagerarklagomål, När jag sparar, Så sparas inga personuppgifter om passageraren.\n",
+   "priority": "Must",
+   "size": "XS",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E2"
+  },
+  {
+   "key": "US-2.4",
+   "title": "US-2.4: Välja avgång",
+   "body": "## User story\n**Som** besättning eller hamnpersonal **vill jag** att den aktuella avgången redan är vald, men kunna byta, **så att** problemet kopplas till rätt avgång.\n\n**Prioritet:** Should  \n**Use case:** UC-1 (alternativt flöde 2a) – [UC-1](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-1-logga-ett-problem)  \n**Vy:** V-3 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag öppnar formuläret, När det visas, Så är den aktuella avgången för mitt fartyg eller min terminal förvald.\n- [ ] Givet att jag byter avgång, När listan med avgångar visas, Så finns bara avgångar för mitt fartyg eller min terminal.\n",
+   "priority": "Should",
+   "size": "S",
+   "role": "Hamnpersonal",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E2"
+  },
+  {
+   "key": "US-3.1",
+   "title": "US-3.1: Se öppna problem med Hög först",
+   "body": "## User story\n**Som** skiftledare **vill jag** se alla öppna problem på mitt fartyg sorterade med Hög först **så att** jag tar hand om det allvarligaste först.\n\n**Prioritet:** Must  \n**Use case:** UC-2 – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att det finns öppna problem med olika svårighetsgrad, När jag öppnar listan, Så visas Hög först, sedan Medel och sist Låg, och inom varje nivå det äldsta först.\n- [ ] Givet att det inte finns några öppna problem, När jag öppnar listan, Så visas \"Inga öppna problem\".\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-3.2",
+   "title": "US-3.2: Se detaljer om ett problem",
+   "body": "## User story\n**Som** anställd **vill jag** öppna ett problem och se alla detaljer **så att** jag förstår vad som behöver göras.\n\n**Prioritet:** Must  \n**Use case:** UC-2 – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-4 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag väljer ett problem i listan, När detaljvyn öppnas, Så ser jag plats, beskrivning, svårighetsgrad, avgång, status, vem som loggade det och när.\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Besättning",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-3.3",
+   "title": "US-3.3: Stänga ett problem",
+   "body": "## User story\n**Som** skiftledare **vill jag** stänga ett problem som är löst **så att** listan bara visar det som återstår.\n\n**Prioritet:** Must  \n**Use case:** UC-3 – [UC-3](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-3-stänga-ett-problem)  \n**Vy:** V-4 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är skiftledare och problemet är öppet på mitt fartyg, När jag väljer \"Stäng\" och bekräftar, Så får problemet status Stängd med tid och mitt namn, och försvinner ur listan över öppna problem.\n- [ ] Givet att problemet redan har stängts av någon annan, När jag försöker stänga det, Så visas \"Problemet är redan stängt\".\n- [ ] Givet att ett problem inte har stängts, När ett nytt skift börjar, Så syns det fortfarande som öppet.\n",
+   "priority": "Must",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-3.4",
+   "title": "US-3.4: Se problem som legat för länge",
+   "body": "## User story\n**Som** skiftledare **vill jag** se en markering på problem med Hög som har varit öppna längre än ett skift **så att** inget allvarligt blir liggande.\n\n**Prioritet:** Should  \n**Use case:** UC-2 (alternativt flöde 3a) – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att ett problem med Hög har varit öppet i mer än 12 timmar, När jag öppnar listan, Så har det en tydlig markering.\n- [ ] Givet att ett problem har Medel eller Låg, När det har varit öppet i mer än 12 timmar, Så visas ingen markering.\n- [ ] Givet att ett problem blir markerat, När det händer, Så skickas ingen e-post.\n",
+   "priority": "Should",
+   "size": "S",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-3.5",
+   "title": "US-3.5: Filtrera på fartyg eller terminal",
+   "body": "## User story\n**Som** ruttansvarig **vill jag** filtrera listan på ett visst fartyg eller en viss terminal **så att** jag kan jämföra dem.\n\n**Prioritet:** Could  \n**Use case:** UC-2 (alternativt flöde 2a) – [UC-2](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-2-se-öppna-problem)  \n**Vy:** V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är ruttansvarig, När jag väljer fartyg A i filtret, Så visas bara problem för fartyg A.\n",
+   "priority": "Could",
+   "size": "S",
+   "role": "Ruttansvarig",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-3.6",
+   "title": "US-3.6: Tilldela ett problem till en person",
+   "body": "## User story\n**Som** skiftledare **vill jag** tilldela ett problem till en viss person **så att** det är tydligt vem som ska åtgärda det.\n\n**Prioritet:** Could  \n**Use case:** – – –  \n**Vy:** V-4 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är skiftledare, När jag väljer en person i besättningen för ett problem, Så visas personens namn på problemet i listan.\n",
+   "priority": "Could",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E3"
+  },
+  {
+   "key": "US-4.1",
+   "title": "US-4.1: Skriva överlämning",
+   "body": "## User story\n**Som** skiftledare **vill jag** skriva en överlämning i slutet av skiftet **så att** nästa skiftledare vet vad som återstår.\n\n**Prioritet:** Must  \n**Use case:** UC-4 – [UC-4](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-4-skriva-överlämning)  \n**Vy:** V-5 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är skiftledare, När jag öppnar överlämningen, Så ser jag alla öppna problem på fartyget med Hög först och ett fält för en kommentar.\n- [ ] Givet att jag har skrivit en kommentar, När jag sparar, Så sparas överlämningen med tid och mitt namn.\n- [ ] Givet att kommentaren är tom, När jag sparar, Så sparas inget och \"Skriv en kommentar till nästa skift\" visas.\n",
+   "priority": "Must",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E4"
+  },
+  {
+   "key": "US-4.2",
+   "title": "US-4.2: Läsa överlämningen när skiftet börjar",
+   "body": "## User story\n**Som** skiftledare som börjar ett nytt skift **vill jag** se den senaste överlämningen och de öppna problemen direkt **så att** jag vet var jag ska börja.\n\n**Prioritet:** Must  \n**Use case:** UC-4 (steg 6) – [UC-4](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-4-skriva-överlämning)  \n**Vy:** V-5, V-2 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att det finns en överlämning för mitt fartyg, När jag loggar in, Så visas den senaste överlämningen överst tillsammans med de öppna problemen med Hög först.\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend"
+   ],
+   "epic": "E4"
+  },
+  {
+   "key": "US-5.1",
+   "title": "US-5.1: Publicera ett passagerarmeddelande",
+   "body": "## User story\n**Som** skiftledare **vill jag** publicera ett meddelande på avgångens publika sida **så att** alla som reser får samma information.\n\n**Prioritet:** Should  \n**Use case:** UC-5 – [UC-5](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-5-publicera-passagerarmeddelande)  \n**Vy:** V-6 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att jag är skiftledare, När jag skriver ett meddelande och publicerar det, Så syns det på avgångens publika sida.\n- [ ] Givet att meddelandet är tomt eller längre än 500 tecken, När jag publicerar, Så publiceras det inte och jag får veta vad som är fel.\n",
+   "priority": "Should",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E5"
+  },
+  {
+   "key": "US-5.2",
+   "title": "US-5.2: Se meddelanden som passagerare",
+   "body": "## User story\n**Som** passagerare **vill jag** se meddelanden för min avgång utan att logga in **så att** jag vet om något påverkar resan.\n\n**Prioritet:** Should  \n**Use case:** UC-6 – [UC-6](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-6-se-avgångens-publika-sida)  \n**Vy:** V-7 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att det finns publicerade meddelanden, När jag öppnar avgångens publika sida, Så ser jag dem med det senaste först.\n- [ ] Givet att det inte finns några meddelanden, När jag öppnar sidan, Så visas \"Inga meddelanden för den här avgången\".\n",
+   "priority": "Should",
+   "size": "S",
+   "role": "Passagerare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E5"
+  },
+  {
+   "key": "US-5.3",
+   "title": "US-5.3: Ta bort ett passagerarmeddelande",
+   "body": "## User story\n**Som** skiftledare **vill jag** ta bort ett meddelande som inte längre gäller **så att** passagerarna inte får fel information.\n\n**Prioritet:** Could  \n**Use case:** UC-5 (alternativt flöde 4a) – [UC-5](https://github.com/pauline8712/Servicelogg/blob/main/docs/03-use-cases.md#uc-5-publicera-passagerarmeddelande)  \n**Vy:** V-6 ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Acceptanskriterier\n- [ ] Givet att ett meddelande är publicerat, När jag tar bort det, Så syns det inte längre på den publika sidan.\n",
+   "priority": "Could",
+   "size": "XS",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story",
+    "frontend",
+    "backend"
+   ],
+   "epic": "E5"
+  },
+  {
+   "key": "US-6.1",
+   "title": "US-6.1: E-post när ett problem legat för länge",
+   "body": "## User story\n**Som** skiftledare **vill jag** få e-post när ett problem med Hög legat för länge.\n\n**Prioritet:** Won't  \n**Use case:** – – –  \n**Vy:** – ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Varför Won't\nRobin sa att en markering i appen räcker (kundfråga 4).\n",
+   "priority": "Won't",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story"
+   ],
+   "epic": "E6"
+  },
+  {
+   "key": "US-6.2",
+   "title": "US-6.2: Meddelanden till utvalda passagerare",
+   "body": "## User story\n**Som** skiftledare **vill jag** skicka ett meddelande till vissa passagerare.\n\n**Prioritet:** Won't  \n**Use case:** – – –  \n**Vy:** – ([wireframes](https://github.com/pauline8712/Servicelogg/blob/main/docs/05-design/README.md))  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md)\n\n## Varför Won't\nalla på avgången ser samma meddelande, kunden väljer inte ut passagerare (kundfråga 9).\n",
+   "priority": "Won't",
+   "size": "M",
+   "role": "Skiftledare",
+   "typ": "Story",
+   "labels": [
+    "story"
+   ],
+   "epic": "E6"
+  },
+  {
+   "key": "MB-1",
+   "title": "MB-1: Besättning försöker stänga ett problem",
+   "body": "## Missbruksberättelse\n**Som** inloggad besättning **försöker jag** stänga ett problem genom att anropa API:et direkt, fast knappen inte visas för mig.\n\n## Ska nekas\n- [ ] Givet att jag har rollen besättning, När jag skickar en begäran om att stänga ett problem, Så svarar servern 403 och problemet förblir öppet.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Besättning",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "MB-2",
+   "title": "MB-2: Läsa problem på ett annat fartyg",
+   "body": "## Missbruksberättelse\n**Som** besättning på fartyg A **försöker jag** öppna ett problem som hör till fartyg B genom att ändra id:t i adressen.\n\n## Ska nekas\n- [ ] Givet att problemet hör till fartyg B, När jag begär det, Så svarar servern 404 och inga uppgifter om problemet visas. Detsamma gäller hamnpersonal som försöker läsa problem från en annan terminal eller från ett fartyg.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Besättning",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "MB-3",
+   "title": "MB-3: Ruttansvarig försöker ändra",
+   "body": "## Missbruksberättelse\n**Som** ruttansvarig **försöker jag** ändra, stänga eller logga ett problem, fast jag bara har läsrätt.\n\n## Ska nekas\n- [ ] Givet att jag har rollen ruttansvarig, När jag skickar en begäran om att skapa, ändra eller stänga ett problem, Så svarar servern 403 och ingenting ändras.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Ruttansvarig",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "MB-4",
+   "title": "MB-4: Se interna problem via den publika sidan",
+   "body": "## Missbruksberättelse\n**Som** utomstående utan inloggning **försöker jag** se interna problem, personalens namn eller överlämningar genom att ändra adressen till den publika sidan eller anropa API:et direkt.\n\n## Ska nekas\n- [ ] Givet att jag inte är inloggad, När jag begär något annat än en avgångs publicerade meddelanden, Så svarar servern 401 och inga interna uppgifter skickas.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Passagerare",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "MB-5",
+   "title": "MB-5: Fel roll publicerar passagerarmeddelande",
+   "body": "## Missbruksberättelse\n**Som** besättning eller hamnpersonal **försöker jag** publicera ett meddelande på avgångens publika sida.\n\n## Ska nekas\n- [ ] Givet att jag inte är skiftledare, När jag skickar en begäran om att publicera ett meddelande, Så svarar servern 403 och inget publiceras.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Hamnpersonal",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  },
+  {
+   "key": "MB-6",
+   "title": "MB-6: Skadlig kod i ett meddelande",
+   "body": "## Missbruksberättelse\n**Som** inloggad skiftledare med dåliga avsikter **försöker jag** publicera ett meddelande som innehåller `<script>`-kod för att köra kod hos passagerarna.\n\n## Ska nekas\n- [ ] Givet att meddelandet innehåller HTML eller skript, När det visas på den publika sidan, Så visas det som vanlig text och ingen kod körs.\n\n**Behörighet:** [06-teknisk-plan, behörighetsmatris](https://github.com/pauline8712/Servicelogg/blob/main/docs/06-teknisk-plan.md#behörighetsmatris)  \n**Källa:** [04-user-stories](https://github.com/pauline8712/Servicelogg/blob/main/docs/04-user-stories.md#missbruksberättelser)\n",
+   "priority": "Must",
+   "size": "S",
+   "role": "Skiftledare",
+   "typ": "Missbruksberättelse",
+   "labels": [
+    "security",
+    "backend"
+   ],
+   "epic": "E1"
+  }
+ ]
+}
