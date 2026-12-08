@@ -91,7 +91,7 @@
     <p class="small">Klickbar prototyp för Del A. Ingen riktig data sparas – allt nollställs när sidan laddas om. Välj ett flöde nedan eller börja på inloggningen.</p>
 
     <div class="flow">
-      <h2>Besättning (Ahmed) <button onclick="startFlow('ahmed')">Starta</button></h2>
+      <h2>Besättning (Oskar) <button onclick="startFlow('oskar')">Starta</button></h2>
       <ol><li>Logga in</li><li>Se öppna problem på fartyget</li><li>Nytt problem → fyll i → Spara</li><li>Problemet syns i listan</li></ol>
     </div>
     <div class="flow">
@@ -118,7 +118,7 @@
 <script>
 // ---------- Data (påhittad) ----------
 const USERS = {
-  ahmed: { name: 'Ahmed Karimi', role: 'besattning', roleLabel: 'Besättning', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'ahmed@servicelogg.test' },
+  oskar: { name: 'Oskar Nilsson', role: 'besattning', roleLabel: 'Besättning', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'oskar@servicelogg.test' },
   lena:  { name: 'Lena Johansson', role: 'hamn', roleLabel: 'Hamnpersonal', unit: 'terminal', unitLabel: 'Terminal Göteborg', email: 'lena@servicelogg.test' },
   maria: { name: 'Maria Lindqvist', role: 'skiftledare', roleLabel: 'Skiftledare', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'maria@servicelogg.test' },
   johan: { name: 'Johan Berg', role: 'rutt', roleLabel: 'Ruttansvarig', unit: 'all', unitLabel: 'Rutt Göteborg–Kiel', email: 'johan@servicelogg.test' },
@@ -135,10 +135,10 @@ function resetState() {
   state = {
     user: null, view: 'login', selected: null, toast: null, modal: null, errors: {}, form: {}, filter: 'all', fromStaff: false,
     problems: [
-      { id: 1, unit: 'ship', plats: 'Däck 7, hytt 7214', beskr: 'Duschen fungerar inte. Passagerare har klagat två gånger.', sev: 'Hög', hoursAgo: 14, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 2, unit: 'ship', plats: 'Restaurang', beskr: 'Kortläsaren vid kassa 2 är trasig, lång kö.', sev: 'Medel', hoursAgo: 2, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 1, unit: 'ship', plats: 'Däck 7, hytt 7214', beskr: 'Duschen fungerar inte. Passagerare har klagat två gånger.', sev: 'Hög', hoursAgo: 14, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 2, unit: 'ship', plats: 'Restaurang', beskr: 'Kortläsaren vid kassa 2 är trasig, lång kö.', sev: 'Medel', hoursAgo: 2, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
       { id: 3, unit: 'ship', plats: 'Bildäck', beskr: 'Skylten till trappa B saknas.', sev: 'Låg', hoursAgo: 5, by: 'Maria Lindqvist', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 4, unit: 'ship', plats: 'Däck 9, hytt 9102', beskr: 'Passagerare klagar på ljud från ventilationen.', sev: 'Medel', hoursAgo: 1, by: 'Ahmed Karimi', dep: DEPARTURES.ship[0], status: 'Öppen' },
+      { id: 4, unit: 'ship', plats: 'Däck 9, hytt 9102', beskr: 'Passagerare klagar på ljud från ventilationen.', sev: 'Medel', hoursAgo: 1, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
       { id: 5, unit: 'terminal', plats: 'Incheckning', beskr: 'Automat 3 skriver inte ut boardingkort.', sev: 'Hög', hoursAgo: 3, by: 'Lena Johansson', dep: DEPARTURES.terminal[0], status: 'Öppen' },
       { id: 6, unit: 'terminal', plats: 'Väntehall', beskr: 'Skärmen visar fel avgångstid för Frederikshavn.', sev: 'Medel', hoursAgo: 6, by: 'Lena Johansson', dep: DEPARTURES.terminal[1], status: 'Öppen' },
     ],

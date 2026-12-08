@@ -50,7 +50,7 @@ Prototypen är en HTML-sida ([källkod](prototyp/index.html)). Till vänster fin
 
 | Roll | Huvudflöde i prototypen |
 |---|---|
-| Besättning (Ahmed) | Logga in → se öppna problem på fartyget → Nytt problem → Spara → problemet syns i listan |
+| Besättning (Oskar) | Logga in → se öppna problem på fartyget → Nytt problem → Spara → problemet syns i listan |
 | Hamnpersonal (Lena) | Logga in → se bara terminalens problem → Nytt problem → Spara |
 | Skiftledare (Maria) | Logga in → läs överlämningen → öppna problemet markerat "Öppet > 1 skift" → Stäng → Passagerarmeddelanden → Publicera → Visa publik sida → Skriv överlämning → Spara |
 | Ruttansvarig (Johan) | Logga in → se alla problem på rutten → filtrera på fartyg/terminal → öppna ett problem (bara läsa) |

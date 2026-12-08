@@ -30,7 +30,7 @@ En persona per användarroll som loggar in i systemet.
 - **Mål:** Se alla öppna problem på fartyget med de allvarligaste (Hög) först, stänga det som är löst och skriva en överlämning så att nästa skift vet vad som återstår. Kunna informera passagerarna om något påverkar avgången.
 - **Frustrationer:** Problem som rapporteras muntligt glöms bort vid skiftbytet. Hon märker inte när ett allvarligt problem har legat olöst sedan förra skiftet.
 
-### Persona 2: Ahmed Karimi – Besättning ombord
+### Persona 2: Oskar Nilsson – Besättning ombord
 - **Bakgrund:** 27 år, servicevärd sedan två år, arbetar i hyttavdelningen och receptionen.
 - **Arbetssituation:** Möter passagerarna direkt och är ofta den som först får höra klagomålen, till exempel att duschen i hytt 7214 inte fungerar. Har mycket att göra under på- och avstigning.
 - **Mål:** Logga ett problem på under en minut med plats (däck och hyttnummer eller område), beskrivning och svårighetsgrad, och sedan gå vidare med sitt arbete.
