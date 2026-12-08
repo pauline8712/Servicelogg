@@ -17,9 +17,9 @@ $Milestone = 'Del B – Bygg och leverera'
 $DataFile  = Join-Path $PSScriptRoot 'issues.json'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-function Gh {
+function Invoke-Gh {
     $errFile = [System.IO.Path]::GetTempFileName()
-    $out = & gh @args 2>$errFile
+    $out = & gh.exe @args 2>$errFile
     $code = $LASTEXITCODE
     $err = Get-Content -Raw $errFile -ErrorAction SilentlyContinue
     Remove-Item $errFile -ErrorAction SilentlyContinue
@@ -29,9 +29,9 @@ function Gh {
 
 # --- 0. Kontroller -----------------------------------------------------------
 Write-Host '== Kontrollerar gh-inloggning' -ForegroundColor Cyan
-& gh auth status 2>&1 | Out-Null
+& gh.exe auth status 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { Write-Host 'Du är inte inloggad i gh. Kör: gh auth login' -ForegroundColor Yellow; exit 1 }
-$scopes = (& gh auth status 2>&1) -join ' '
+$scopes = (& gh.exe auth status 2>&1) -join ' '
 if ($scopes -notmatch "'project'") {
     Write-Host 'gh saknar behörigheten project. Kör först:  gh auth refresh -s project' -ForegroundColor Yellow
     exit 1
@@ -47,7 +47,7 @@ query($login:String!,$num:Int!){ user(login:$login){ projectV2(number:$num){ id
     ... on ProjectV2IterationField { id name configuration { iterations { id title } completedIterations { id title } } }
   } } } } }
 '@
-$fieldsJson = Gh api graphql -f query=$q -f login=$Owner -F num=$ProjectNo | ConvertFrom-Json
+$fieldsJson = Invoke-Gh api graphql -f query=$q -f login=$Owner -F num=$ProjectNo | ConvertFrom-Json
 $proj = $fieldsJson.data.user.projectV2
 $ProjectId = $proj.id
 $fields = @{}
@@ -64,7 +64,7 @@ function Set-Select($itemId, $fieldName, $optionName) {
     $f = $fields[$fieldName]
     $opt = $f.options | Where-Object { $_.name -eq $optionName } | Select-Object -First 1
     if (-not $opt) { Write-Host "  ! Alternativet '$optionName' finns inte i fältet $fieldName" -ForegroundColor Yellow; return }
-    Gh project item-edit --id $itemId --project-id $ProjectId --field-id $f.id --single-select-option-id $opt.id | Out-Null
+    Invoke-Gh project item-edit --id $itemId --project-id $ProjectId --field-id $f.id --single-select-option-id $opt.id | Out-Null
 }
 function Set-Fields($itemId, $it) {
     Set-Select $itemId 'Status'   'Backlog'
@@ -72,12 +72,12 @@ function Set-Fields($itemId, $it) {
     Set-Select $itemId 'Size'     $it.size
     Set-Select $itemId 'Typ'      $it.typ
     Set-Select $itemId 'Role'     $it.role
-    Gh project item-edit --id $itemId --project-id $ProjectId --field-id $fields['Iteration'].id --iteration-id $iterB.id | Out-Null
+    Invoke-Gh project item-edit --id $itemId --project-id $ProjectId --field-id $fields['Iteration'].id --iteration-id $iterB.id | Out-Null
 }
 
 # --- 2. Befintliga issues (så att skriptet kan köras igen) -------------------
 $existing = @{}
-(Gh issue list --repo $Repo --state all --limit 300 --json number,title,url | ConvertFrom-Json) |
+(Invoke-Gh issue list --repo $Repo --state all --limit 300 --json 'number,title,url' | ConvertFrom-Json) |
     ForEach-Object { $existing[$_.title] = $_ }
 
 function Ensure-Issue($it) {
@@ -89,7 +89,7 @@ function Ensure-Issue($it) {
     [System.IO.File]::WriteAllText($tmp, $it.body, $Utf8NoBom)
     $cmd = @('issue','create','--repo',$Repo,'--title',$it.title,'--body-file',$tmp,'--milestone',$Milestone)
     foreach ($l in $it.labels) { $cmd += @('--label', $l) }
-    $url = (Gh @cmd).Trim().Split("`n")[-1].Trim()
+    $url = (Invoke-Gh @cmd).Trim().Split("`n")[-1].Trim()
     Remove-Item $tmp
     $num = [int]($url -replace '.*/issues/','')
     $obj = [pscustomobject]@{ number = $num; title = $it.title; url = $url }
@@ -98,7 +98,7 @@ function Ensure-Issue($it) {
     return $obj
 }
 function Add-ToProject($issue) {
-    return (Gh project item-add $ProjectNo --owner $Owner --url $issue.url --format json --jq .id).Trim()
+    return (Invoke-Gh project item-add $ProjectNo --owner $Owner --url $issue.url --format json --jq .id).Trim()
 }
 
 # --- 3. Epics ----------------------------------------------------------------
@@ -116,14 +116,14 @@ Write-Host '== Skapar stories och missbruksberättelser' -ForegroundColor Cyan
 $subs = @{}
 foreach ($ep in $data.epics) {
     $n = $epicIssue[$ep.key].number
-    $subs[$ep.key] = @((Gh api "repos/$Repo/issues/$n/sub_issues" --jq '.[].number') -split "`n" | Where-Object { $_ })
+    $subs[$ep.key] = @((Invoke-Gh api "repos/$Repo/issues/$n/sub_issues" --jq '.[].number') -split "`n" | Where-Object { $_ })
 }
 foreach ($it in $data.items) {
     $iss = Ensure-Issue $it
     $parent = $epicIssue[$it.epic]
     if ($subs[$it.epic] -notcontains "$($iss.number)") {
-        $dbId = (Gh api "repos/$Repo/issues/$($iss.number)" --jq .id).Trim()
-        Gh api -X POST "repos/$Repo/issues/$($parent.number)/sub_issues" -F "sub_issue_id=$dbId" | Out-Null
+        $dbId = (Invoke-Gh api "repos/$Repo/issues/$($iss.number)" --jq .id).Trim()
+        Invoke-Gh api -X POST "repos/$Repo/issues/$($parent.number)/sub_issues" -F "sub_issue_id=$dbId" | Out-Null
         Write-Host "    kopplad som sub-issue till #$($parent.number)"
     }
     $item = Add-ToProject $iss
@@ -143,9 +143,9 @@ $done = @{
     9 = 'Project uppsatt med fält, iterationer, fyra vyer och automatiseringar. Epics, stories och missbruksberättelser tillagda.'
 }
 foreach ($n in $done.Keys | Sort-Object) {
-    $state = (Gh issue view $n --repo $Repo --json state --jq .state).Trim()
+    $state = (Invoke-Gh issue view $n --repo $Repo --json state --jq .state).Trim()
     if ($state -eq 'OPEN') {
-        Gh issue close $n --repo $Repo --reason completed --comment $done[$n] | Out-Null
+        Invoke-Gh issue close $n --repo $Repo --reason completed --comment $done[$n] | Out-Null
         Write-Host "  stängde #$n" -ForegroundColor Green
     }
 }
