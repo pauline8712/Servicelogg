@@ -1,103 +1,51 @@
 # 06 – Teknisk plan
 
 ## Domänmodell (ER-diagram)
-```mermaid
-erDiagram
-    RUTT ||--o{ FARTYG : "trafikeras av"
-    RUTT ||--o{ TERMINAL : "har"
-    RUTT ||--o{ AVGANG : "har"
-    FARTYG ||--o{ AVGANG : "kör"
-    TERMINAL ||--o{ AVGANG : "avgår från"
-    AVGANG ||--o{ PROBLEM : "har"
-    AVGANG ||--o{ PASSAGERARMEDDELANDE : "har"
-    FARTYG ||--o{ OVERLAMNING : "har"
-    ANVANDARE ||--o{ PROBLEM : "loggar"
-    ANVANDARE ||--o{ OVERLAMNING : "skriver"
-    ANVANDARE ||--o{ PASSAGERARMEDDELANDE : "publicerar"
-    FARTYG |o--o{ ANVANDARE : "arbetar på"
-    TERMINAL |o--o{ ANVANDARE : "arbetar i"
+![ER-diagram för Servicelogg](06-er-diagram.png)
 
-    RUTT {
-        int Id PK
-        string Namn "Göteborg–Kiel"
-    }
-    FARTYG {
-        int Id PK
-        int RuttId FK
-        string Namn
-    }
-    TERMINAL {
-        int Id PK
-        int RuttId FK
-        string Namn
-    }
-    AVGANG {
-        int Id PK
-        int RuttId FK
-        int FartygId FK
-        int TerminalId FK "avgångsterminal"
-        datetime Avgangstid
-        string Fran
-        string Till
-    }
-    ANVANDARE {
-        int Id PK
-        string Namn
-        string Epost "unik"
-        string LosenordHash
-        string Roll "Besattning, Hamnpersonal, Skiftledare, Ruttansvarig"
-        int FartygId FK "om besättning/skiftledare"
-        int TerminalId FK "om hamnpersonal"
-        int RuttId FK "om ruttansvarig"
-    }
-    PROBLEM {
-        int Id PK
-        int AvgangId FK
-        int FartygId FK "satt om loggat ombord"
-        int TerminalId FK "satt om loggat i terminal"
-        string Plats "fritext"
-        string Beskrivning
-        string Svarighetsgrad "Lag, Medel, Hog"
-        string Status "Oppen, Stangd"
-        datetime Skapad
-        int SkapadAvId FK
-        datetime Stangd "null om öppen"
-        int StangdAvId FK
-        string Kommentar "vad som gjordes"
-        int TilldeladId FK "Could, US-3.6"
-    }
-    OVERLAMNING {
-        int Id PK
-        int FartygId FK
-        string Text
-        datetime Skapad
-        int SkapadAvId FK
-    }
-    PASSAGERARMEDDELANDE {
-        int Id PK
-        int AvgangId FK
-        string Text "max 500 tecken"
-        datetime Publicerad
-        int SkapadAvId FK
-        bool Borttagen
-    }
-```
+Diagrammet är ritat i Lucidchart ("Servicelogg ER-diagram").
 
-**Viktiga regler i modellen**
-- Ett problem hör till **antingen** ett fartyg **eller** en terminal (kundfråga 1 och 7). Det sätts automatiskt utifrån den som loggar, inte av användaren.
-- Ett problem tas aldrig bort. Det byter bara status från Öppen till Stängd (kundfråga 3).
-- "Öppet längre än ett skift" sparas inte, utan räknas ut: `Svarighetsgrad = Hog` och `Status = Oppen` och `Skapad` är äldre än 12 timmar (antagande, se 04).
-- Passagerare finns inte i modellen. De loggar inte in och inga personuppgifter om dem sparas (kundfråga 9 och 10).
+### Tabellerna
+| Tabell | Vad den innehåller |
+|---|---|
+| RUTT | Rutten Göteborg–Frederikshavn (T4 i 02). |
+| FARTYG, TERMINAL | Fartygen och terminalerna på rutten. |
+| AVGANG | En avgång har fartyg, datum och tid och rutt (Seid 7 i kundtråden). `Avslutad` sätts när avgången är avslutad och överlämnad. |
+| ANVANDARE | Testanvändare med en roll: Besattning, Hamnpersonal, Skiftledare eller Ruttansvarig. Besättning hör till ett fartyg, hamnpersonal till en terminal, skiftledaren till ett fartyg eller en terminal, och ruttansvarig till rutten. |
+| PROBLEM | Det som loggas. |
+| OVERLAMNING | Skiftledarens överlämning. Hör till en avgång, eftersom ett skift är en avgång (T6). |
+| PASSAGERARMEDDELANDE | Meddelanden på avgångens publika sida. |
+
+### Viktiga regler i modellen
+- **Ett skift är en avgång** (T6 i 02).
+- **Problem ombord** hör till ett fartyg och den avgång där det loggades. **Problem i terminalen** hör till en terminal och har ingen avgång (`AvgangId` är tomt) (T7). Fartyg, terminal och avgång sätts automatiskt utifrån den som loggar, inte av användaren.
+- **Fasta värden:**
+  - `Kategori`: Hytt, Restaurang/butik, Städ, Skyltning/hitta, Teknik/wifi, Övrigt. Ingen kategori för säkerhet (T1, T2).
+  - `Svarighetsgrad`: Låg, Medel, Hög.
+  - `Status`: Öppen, Åtgärdad, Kan inte åtgärdas ombord (T5).
+- **Stänga:** När ett problem får status Åtgärdad eller Kan inte åtgärdas ombord måste `VadSomGjordes` fyllas i (T5).
+- **Följer med fartyget:** Ett öppet problem ombord ligger kvar i fartygets lista när avgången avslutas och visas för nästa skift (T8).
+- **"Öppet mer än ett skift"** sparas inte, utan räknas ut: `Svarighetsgrad = Hög`, `Status = Öppen` och problemets avgång är avslutad. Då har problemet följt med till minst en avgång till (T6, US-3.4).
+- **Återkommande:** `ArAterkommande` sätts när problemet loggas, om ett annat problem med samma `Kategori` och samma `Plats` har loggats på samma fartyg eller i samma terminal de senaste 30 dagarna. Platsen jämförs utan hänsyn till stora eller små bokstäver och mellanslag i början eller slutet (T9).
+- **Inget raderas.** Ett stängt problem är arkiverat och går att söka fram minst ett år bakåt (T11). Det behövs ingen egen arkivtabell. Ett meddelande som tas bort markeras med `Borttagen`.
+- **Ändringar:** `Andrad` och `AndradAvId` visar vem som senast ändrade ett problem (T12).
+- **Passagerare** finns inte i modellen. De loggar inte in och inga personuppgifter om dem sparas.
+
+### Seedning
+Det finns ingen admin. När databasen skapas seedas (T13 i 02):
+- rutten Göteborg–Frederikshavn med fartyg och terminaler
+- avgångar, med datum som räknas fram från dagens datum så att de inte blir gamla
+- testanvändare, minst en per roll, med påhittade namn och lösenord
 
 ## Arkitektur
 ```mermaid
 flowchart LR
     subgraph Klient["Webbläsare (mobil och dator)"]
-        SPA["Personalapp<br/>React (V-1 till V-6)"]
+        SPA["Personalapp<br/>React (V-1 till V-6, V-8, V-9)"]
         PUB["Publik avgångssida<br/>(V-7, ingen inloggning)"]
     end
 
-    subgraph Server["ASP.NET Core Web API"]
+    subgraph Server[".NET Web API"]
         AUTH["Inloggning<br/>JWT i httpOnly-cookie"]
         CTRL["Controllers<br/>/api/..."]
         POL["Behörighet<br/>roll + fartyg/terminal"]
@@ -105,7 +53,7 @@ flowchart LR
         PUBAPI["Publik endpoint<br/>/api/public/..."]
     end
 
-    DB[("SQL Server<br/>via EF Core")]
+    DB[("SQL Server<br/>via EF Core<br/>seedad testdata")]
 
     SPA -- "HTTPS, JSON" --> AUTH
     SPA -- "HTTPS, JSON" --> CTRL
@@ -116,8 +64,8 @@ flowchart LR
 | Del | Val | Varför |
 |---|---|---|
 | Frontend | React (SPA), mobilanpassad | Personalen använder mobilen ombord (persona Maria och Oskar). |
-| Backend | ASP.NET Core Web API (C#) | REST-API som frontend anropar. All behörighet kontrolleras här, aldrig bara i frontend. |
-| Databas | SQL Server med Entity Framework Core | Relationsdata (avgång, fartyg, problem) passar bra i tabeller. |
+| Backend | .NET Web API (C#) | REST-API som frontend anropar. All behörighet kontrolleras här, aldrig bara i frontend. |
+| Databas | SQL Server med Entity Framework Core och migreringar | Relationsdata (avgång, fartyg, problem) passar bra i tabeller. Testdata seedas. |
 | Inloggning | E-post och lösenord, lösenord hashas, JWT i httpOnly-cookie | Varje anrop vet vem användaren är, vilken roll den har och vilket fartyg eller vilken terminal den hör till. |
 | Publik sida | Egen endpoint utan inloggning som bara returnerar avgångsinfo och meddelanden | Passagerare ska inte kunna nå interna data (MB-4). |
 
@@ -127,71 +75,85 @@ flowchart LR
 | POST | `/api/auth/login` | Logga in, sätter cookie | Alla anställda | US-1.1 |
 | POST | `/api/auth/logout` | Logga ut, tar bort cookie | Alla anställda | US-1.4 |
 | GET | `/api/me` | Inloggad användare: namn, roll, fartyg/terminal | Alla anställda | US-1.1 |
-| GET | `/api/problems?status=open` | Öppna problem, filtrerade på användarens fartyg/terminal, sorterade Hög först. Innehåller flaggan `overdue`. | Alla anställda | US-1.2, US-3.1, US-3.4 |
+| GET | `/api/problems?status=open` | Öppna problem för användarens fartyg eller terminal, Hög först och äldst först. Innehåller flaggorna `overdue` och `recurring`. | Alla anställda | US-1.2, US-3.1, US-3.4, US-3.7, US-7.1 |
 | GET | `/api/problems?status=open&fartygId=1` | Ruttansvarig filtrerar på fartyg eller terminal (`terminalId`) | Ruttansvarig | US-1.3, US-3.5 |
-| GET | `/api/problems/{id}` | Ett problem. 404 om det inte hör till användarens fartyg/terminal. | Alla anställda | US-3.2 |
-| POST | `/api/problems` | Logga ett problem (avgångId, plats, beskrivning, svårighetsgrad) | Besättning, hamnpersonal, skiftledare | US-2.1, US-2.2, US-2.3 |
-| POST | `/api/problems/{id}/close` | Stäng ett problem, valfri kommentar. 409 om det redan är stängt. | Skiftledare | US-3.3 |
+| GET | `/api/problems/{id}` | Ett problem. 404 om det inte hör till användarens fartyg eller terminal. | Alla anställda | US-3.2 |
+| POST | `/api/problems` | Logga ett problem (kategori, plats, svårighetsgrad, beskrivning). Ombord: avgångId. I terminalen: ingen avgång. | Besättning, hamnpersonal, skiftledare | US-2.1–2.4 |
+| PUT | `/api/problems/{id}` | Ändra ett problem. Den som skapade det får rätta det samma skift, skiftledaren får alltid ändra. Annars 403. | Den som skapade, skiftledare | US-3.8 |
+| POST | `/api/problems/{id}/close` | Stäng ett problem med status Åtgärdad eller Kan inte åtgärdas ombord och vad som gjordes. 400 om vad som gjordes saknas, 409 om det redan är stängt. | Skiftledare (eget fartyg eller egen terminal) | US-3.3 |
 | PATCH | `/api/problems/{id}/assignee` | Tilldela en person (Could) | Skiftledare | US-3.6 |
-| GET | `/api/departures` | Avgångar för användarens fartyg/terminal (till formuläret) | Besättning, hamnpersonal, skiftledare | US-2.4 |
-| GET | `/api/handovers/latest` | Senaste överlämningen för skiftledarens fartyg | Skiftledare | US-4.2 |
-| POST | `/api/handovers` | Spara en överlämning | Skiftledare | US-4.1 |
-| GET | `/api/departures/{id}/messages` | Passagerarmeddelanden för en avgång | Skiftledare | US-5.1 |
-| POST | `/api/departures/{id}/messages` | Publicera ett meddelande (max 500 tecken) | Skiftledare | US-5.1 |
-| DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) | Skiftledare | US-5.3 |
+| GET | `/api/problems/archive?q=hytt` | Sök bland stängda problem, minst ett år bakåt | Alla anställda | US-3.9 |
+| GET | `/api/statistics/recurring` | De fem vanligaste återkommande problemen per fartyg de senaste 30 dagarna | Ruttansvarig | US-7.2 |
+| GET | `/api/departures` | Avgångar för användarens fartyg (till formuläret) | Besättning, skiftledare | US-2.4 |
+| GET | `/api/handovers/latest` | Senaste överlämningen för skiftledarens fartyg | Skiftledare (fartyg) | US-4.2 |
+| POST | `/api/handovers` | Spara en överlämning för avgången. Avgången markeras som avslutad. | Skiftledare (fartyg) | US-4.1 |
+| GET | `/api/departures/{id}/messages` | Passagerarmeddelanden för en avgång | Skiftledare (fartyg) | US-5.1 |
+| POST | `/api/departures/{id}/messages` | Publicera ett meddelande (max 200 tecken) | Skiftledare (fartyg) | US-5.1 |
+| DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) | Skiftledare (fartyg) | US-5.3 |
 | GET | `/api/public/departures/{id}` | Publik: avgångsinfo och publicerade meddelanden. Inget annat. | Alla, ingen inloggning | US-5.2 |
 
+Det finns ingen endpoint för att ta bort ett problem (MB-8).
+
 **Felkoder som används**
-- **400:** valideringsfel, t.ex. tomt fält eller för långt meddelande
+- **400:** valideringsfel, t.ex. tomt fält, kategori saknas, vad som gjordes saknas eller meddelande längre än 200 tecken
 - **401:** inte inloggad
-- **403:** rätt fartyg eller terminal men fel roll (MB-1, MB-3, MB-5)
+- **403:** rätt fartyg eller terminal men fel roll, eller försök att ändra efter skiftet (MB-1, MB-3, MB-5, MB-7)
 - **404:** problemet finns inte eller hör till ett annat fartyg eller en annan terminal (MB-2). Servern svarar 404 i stället för 403 så att man inte kan gissa sig till vilka id:n som finns.
+- **405:** försök att ta bort ett problem, eftersom det inte finns någon sådan endpoint (MB-8)
 - **409:** problemet är redan stängt
 
 ## Behörighetsmatris
+Skiftledaren är samma roll ombord och på terminalen, men visas i två kolumner eftersom behörigheten gäller olika platser.
 
 ### Vad får varje roll göra?
-| Åtgärd | Besättning | Hamnpersonal | Skiftledare | Ruttansvarig | Passagerare |
-|---|---|---|---|---|---|
-| Logga in | ✅ | ✅ | ✅ | ✅ | – |
-| Logga ett problem | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ❌ | ❌ |
-| Se lista över öppna problem | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ hela rutten | ❌ |
-| Se problemdetaljer | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ hela rutten | ❌ |
-| Stänga ett problem | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ |
-| Tilldela ett problem (Could) | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ |
-| Se markering "Öppet > 1 skift" | ❌ | ❌ | ✅ | ❌ | ❌ |
-| Läsa överlämning | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ |
-| Skriva överlämning | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ |
-| Publicera/ta bort passagerarmeddelande | ❌ | ❌ | ✅ eget fartygs avgångar | ❌ | ❌ |
-| Se avgångens publika sida | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Åtgärd | Besättning | Hamnpersonal | Skiftledare ombord | Skiftledare terminal | Ruttansvarig | Passagerare |
+|---|---|---|---|---|---|---|
+| Logga in | ✅ | ✅ | ✅ | ✅ | ✅ | – |
+| Logga ett problem | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ egen terminal | ❌ | ❌ |
+| Se lista över öppna problem | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ egen terminal | ✅ hela rutten | ❌ |
+| Se problemdetaljer | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ egen terminal | ✅ hela rutten | ❌ |
+| Rätta sitt eget problem samma skift | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Ändra alla problem | ❌ | ❌ | ✅ eget fartyg | ✅ egen terminal | ❌ | ❌ |
+| Stänga ett problem | ❌ | ❌ | ✅ eget fartyg | ✅ egen terminal | ❌ | ❌ |
+| Ta bort ett problem | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Tilldela ett problem (Could) | ❌ | ❌ | ✅ eget fartyg | ✅ egen terminal | ❌ | ❌ |
+| Se markering "Öppet > 1 skift" | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+| Se markering "återkommande" | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Se topp fem återkommande problem | ❌ | ❌ | ❌ | ❌ | ✅ hela rutten | ❌ |
+| Söka i arkivet | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ egen terminal | ✅ hela rutten | ❌ |
+| Läsa och skriva överlämning | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ | ❌ |
+| Publicera/ta bort passagerarmeddelande | ❌ | ❌ | ✅ eget fartygs avgångar | ❌ | ❌ | ❌ |
+| Se avgångens publika sida | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### Vilken data ser varje roll?
-| Data | Besättning | Hamnpersonal | Skiftledare | Ruttansvarig | Passagerare |
-|---|---|---|---|---|---|
-| Problem på eget fartyg | ✅ | ❌ | ✅ | ✅ | ❌ |
-| Problem på andra fartyg | ❌ | ❌ | ❌ | ✅ (egen rutt) | ❌ |
-| Problem i egen terminal | ❌ | ✅ | ❌ | ✅ | ❌ |
-| Problem i andra terminaler | ❌ | ❌ | ❌ | ✅ (egen rutt) | ❌ |
-| Vem som loggat/stängt ett problem | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Överlämningar | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ |
-| Passagerarmeddelanden | ✅ (publik sida) | ✅ (publik sida) | ✅ | ✅ (publik sida) | ✅ |
-| Andra användares e-post och lösenord | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Data | Besättning | Hamnpersonal | Skiftledare ombord | Skiftledare terminal | Ruttansvarig | Passagerare |
+|---|---|---|---|---|---|---|
+| Problem på eget fartyg | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Problem på andra fartyg | ❌ | ❌ | ❌ | ❌ | ✅ (egen rutt) | ❌ |
+| Problem i egen terminal | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| Problem i andra terminaler | ❌ | ❌ | ❌ | ❌ | ✅ (egen rutt) | ❌ |
+| Stängda problem i arkivet | ✅ eget fartyg | ✅ egen terminal | ✅ eget fartyg | ✅ egen terminal | ✅ (egen rutt) | ❌ |
+| Vem som loggat, ändrat eller stängt ett problem | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Statistik över återkommande problem | ❌ | ❌ | ❌ | ❌ | ✅ (egen rutt) | ❌ |
+| Överlämningar | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ | ❌ |
+| Passagerarmeddelanden | ✅ (publik sida) | ✅ (publik sida) | ✅ | ✅ (publik sida) | ✅ (publik sida) | ✅ |
+| Andra användares e-post och lösenord | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 > Behörigheten kontrolleras alltid i API:et utifrån inloggningen, inte utifrån vad frontend visar. Fartyg eller terminal tas från användarens konto och aldrig från det som skickas i anropet.
 
 ## Mätvärden
-Två mätvärden som visar om lösningen löser problemet i en mening: att serviceproblem glöms bort vid skiftbyten.
+Mätvärdena bygger på Robins svar på vad som ska ha förändrats om en månad (Klas, fråga 10 i kundtråden): *"Att inget olöst problem försvinner vid skiftbytet, och att samma hytt inte anmäls tio gånger utan att någon gör något."*
 
-### Mätvärde 1: Andel allvarliga problem som stängs inom ett skift
-- **Vad:** Andelen problem med svårighetsgrad Hög som stängs inom 12 timmar från att de loggades.
-- **Hur det mäts:** Ur databasen: problem med `Svarighetsgrad = Hog` där `Stangd − Skapad ≤ 12 h`, delat med alla problem med Hög. Räknas per vecka och fartyg.
-- **Utgångsläge:** Okänt i dag, eftersom inget loggas. De första två veckorna blir nollmätning.
-- **Mål:** Minst 80 % efter tre månader.
-- **Varför:** Robin vill att det allvarligaste tas om hand först (kundfråga 3 och 4). Om andelen ökar fungerar sorteringen med Hög först och markeringen av gamla problem.
+### Mätvärde 1: Andel avgångar med överlämning
+- **Vad:** Andelen avslutade avgångar där skiftledaren har skrivit en överlämning till nästa skift.
+- **Hur det mäts:** Ur databasen: antal avgångar med `Avslutad` satt och minst en rad i `OVERLAMNING`, delat med alla avslutade avgångar. Räknas per vecka och fartyg.
+- **Utgångsläge:** I dag sker överlämningen muntligt och på papperslappar, och det som inte hann åtgärdas tappas bort (Klas, fråga 1).
+- **Mål:** 100 % av avgångarna har en överlämning, så att inget olöst problem försvinner vid skiftbytet.
+- **Varför:** Det mäter Robins första punkt. När varje avgång har en överlämning och de öppna problemen följer med fartyget (T8) vet nästa skift vad som är kvar.
 
-### Mätvärde 2: Andel loggade problem som blir stängda
-- **Vad:** Andelen av alla loggade problem som faktiskt stängs, i stället för att bli liggande och glömmas.
-- **Hur det mäts:** Ur databasen: problem med `Status = Stangd` inom 48 timmar, delat med alla problem som loggats under perioden. Räknas per vecka.
-- **Utgångsläge:** I dag "skriver personalen ner det, eller glömmer det" (kundfråga 10), så problem försvinner utan spår.
-- **Mål:** Minst 90 % av problemen stängs inom 48 timmar, och andelen ska öka vecka för vecka.
-- **Varför:** Det mäter direkt kundens problem, att saker glöms bort. Om problem loggas och sedan stängs syns det att överlämningen fungerar och att inget faller mellan skiften.
+### Mätvärde 2: Återkommande problem per fartyg
+- **Vad:** Antalet problem som markeras som återkommande (`ArAterkommande`) per fartyg de senaste 30 dagarna, och hur många gånger samma kategori och plats har loggats.
+- **Hur det mäts:** Ur databasen: antal problem med `ArAterkommande = true` per fartyg och 30 dagar, och det högsta antalet loggningar för samma kategori och plats under samma period. Samma uppgifter som ruttansvarig ser i topp fem (US-7.2).
+- **Utgångsläge:** I dag loggas ungefär 5–15 problem per avgång, och hytter och skyltar kommer tillbaka oftast (Klas, fråga 9).
+- **Mål:** Antalet återkommande problem ska minska från månad till månad, och ingen kategori och plats ska loggas tio gånger inom 30 dagar.
+- **Varför:** Det mäter Robins andra punkt, att samma hytt inte ska anmälas tio gånger utan att någon gör något. När ruttansvarig ser topp fem kan en riktig lagning beställas, och då ska antalet sjunka.
