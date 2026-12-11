@@ -88,23 +88,23 @@
 <div class="layout">
   <aside class="guide" aria-label="Guide till prototypen">
     <h1>Servicelogg – prototyp</h1>
-    <p class="small">Klickbar prototyp för Del A. Ingen riktig data sparas – allt nollställs när sidan laddas om. Välj ett flöde nedan eller börja på inloggningen.</p>
+    <p class="small">Klickbar prototyp för Del A. Rutten Göteborg–Frederikshavn. Ingen riktig data sparas – allt nollställs när sidan laddas om. Välj ett flöde nedan eller börja på inloggningen.</p>
 
     <div class="flow">
       <h2>Besättning (Oskar) <button onclick="startFlow('oskar')">Starta</button></h2>
-      <ol><li>Logga in</li><li>Se öppna problem på fartyget</li><li>Nytt problem → fyll i → Spara</li><li>Problemet syns i listan</li></ol>
+      <ol><li>Logga in</li><li>Se öppna problem på fartyget</li><li>Nytt problem → välj kategori (se säkerhetshänvisningen) → Spara</li><li>Öppna problemet → Ändra (samma skift)</li></ol>
     </div>
     <div class="flow">
       <h2>Hamnpersonal (Lena) <button onclick="startFlow('lena')">Starta</button></h2>
-      <ol><li>Logga in</li><li>Se öppna problem i terminalen (bara sin terminal)</li><li>Nytt problem → Spara</li></ol>
+      <ol><li>Logga in</li><li>Se öppna problem i terminalen</li><li>Nytt problem (kopplas till terminalen, ingen avgång) → Spara</li></ol>
     </div>
     <div class="flow">
       <h2>Skiftledare (Maria) <button onclick="startFlow('maria')">Starta</button></h2>
-      <ol><li>Logga in → läs överlämningen</li><li>Öppna problemet markerat "Öppet &gt; 1 skift"</li><li>Stäng problemet</li><li>Passagerarmeddelanden → Publicera → Visa publik sida</li><li>Skriv överlämning → Spara</li></ol>
+      <ol><li>Logga in → läs överlämningen</li><li>Öppna problemet markerat "Öppet &gt; 1 skift"</li><li>Stäng: välj Åtgärdad eller Kan inte åtgärdas ombord och skriv vad som gjordes</li><li>Passagerarmeddelanden → Publicera (max 200 tecken) → Visa publik sida</li><li>Skriv överlämning → Spara</li></ol>
     </div>
     <div class="flow">
       <h2>Ruttansvarig (Johan) <button onclick="startFlow('johan')">Starta</button></h2>
-      <ol><li>Logga in</li><li>Se alla problem på rutten, filtrera på fartyg/terminal</li><li>Öppna ett problem (bara läsa)</li></ol>
+      <ol><li>Logga in</li><li>Se alla problem på rutten, filtrera på fartyg/terminal</li><li>Återkommande problem → topp fem per fartyg</li><li>Arkiv → sök</li></ol>
     </div>
     <div class="flow">
       <h2>Passagerare <button onclick="startFlow('public')">Starta</button></h2>
@@ -117,59 +117,62 @@
 
 <script>
 // ---------- Data (påhittad) ----------
+const SHIP = 'M/S Nordvind', TERMINAL = 'Terminal Göteborg';
 const USERS = {
-  oskar: { name: 'Oskar Nilsson', role: 'besattning', roleLabel: 'Besättning', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'oskar@servicelogg.test' },
-  lena:  { name: 'Lena Johansson', role: 'hamn', roleLabel: 'Hamnpersonal', unit: 'terminal', unitLabel: 'Terminal Göteborg', email: 'lena@servicelogg.test' },
-  maria: { name: 'Maria Lindqvist', role: 'skiftledare', roleLabel: 'Skiftledare', unit: 'ship', unitLabel: 'M/S Nordvind', email: 'maria@servicelogg.test' },
-  johan: { name: 'Johan Berg', role: 'rutt', roleLabel: 'Ruttansvarig', unit: 'all', unitLabel: 'Rutt Göteborg–Kiel', email: 'johan@servicelogg.test' },
+  oskar: { name: 'Oskar Nilsson', role: 'besattning', roleLabel: 'Besättning', unit: 'ship', unitLabel: SHIP, email: 'oskar@servicelogg.test' },
+  lena:  { name: 'Lena Johansson', role: 'hamn', roleLabel: 'Hamnpersonal', unit: 'terminal', unitLabel: TERMINAL, email: 'lena@servicelogg.test' },
+  maria: { name: 'Maria Lindqvist', role: 'skiftledare', roleLabel: 'Skiftledare', unit: 'ship', unitLabel: SHIP, email: 'maria@servicelogg.test' },
+  johan: { name: 'Johan Berg', role: 'rutt', roleLabel: 'Ruttansvarig', unit: 'all', unitLabel: 'Rutt Göteborg–Frederikshavn', email: 'johan@servicelogg.test' },
 };
-const DEPARTURES = {
-  ship: ['Göteborg → Kiel 8 dec 18:45', 'Kiel → Göteborg 9 dec 18:45'],
-  terminal: ['Göteborg → Kiel 8 dec 18:45', 'Göteborg → Frederikshavn 8 dec 20:00'],
-};
-const SHIFT_HOURS = 12;
+const DEPARTURES = ['Göteborg → Frederikshavn 11 dec 08:00', 'Frederikshavn → Göteborg 11 dec 12:00'];
+const CURRENT_DEP = DEPARTURES[0];
+const PREVIOUS_DEP = 'Frederikshavn → Göteborg 10 dec 18:00';
+const CATEGORIES = ['Hytt', 'Restaurang/butik', 'Städ', 'Skyltning/hitta', 'Teknik/wifi', 'Övrigt'];
 const SEV_ORDER = { 'Hög': 0, 'Medel': 1, 'Låg': 2 };
+const CLOSED = ['Åtgärdad', 'Kan inte åtgärdas ombord'];
 
 let state;
 function resetState() {
   state = {
-    user: null, view: 'login', selected: null, toast: null, modal: null, errors: {}, form: {}, filter: 'all', fromStaff: false,
+    user: null, view: 'login', selected: null, toast: null, modal: null, errors: {}, form: {}, filter: 'all', fromStaff: false, q: '',
     problems: [
-      { id: 1, unit: 'ship', plats: 'Däck 7, hytt 7214', beskr: 'Duschen fungerar inte. Passagerare har klagat två gånger.', sev: 'Hög', hoursAgo: 14, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 2, unit: 'ship', plats: 'Restaurang', beskr: 'Kortläsaren vid kassa 2 är trasig, lång kö.', sev: 'Medel', hoursAgo: 2, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 3, unit: 'ship', plats: 'Bildäck', beskr: 'Skylten till trappa B saknas.', sev: 'Låg', hoursAgo: 5, by: 'Maria Lindqvist', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 4, unit: 'ship', plats: 'Däck 9, hytt 9102', beskr: 'Passagerare klagar på ljud från ventilationen.', sev: 'Medel', hoursAgo: 1, by: 'Oskar Nilsson', dep: DEPARTURES.ship[0], status: 'Öppen' },
-      { id: 5, unit: 'terminal', plats: 'Incheckning', beskr: 'Automat 3 skriver inte ut boardingkort.', sev: 'Hög', hoursAgo: 3, by: 'Lena Johansson', dep: DEPARTURES.terminal[0], status: 'Öppen' },
-      { id: 6, unit: 'terminal', plats: 'Väntehall', beskr: 'Skärmen visar fel avgångstid för Frederikshavn.', sev: 'Medel', hoursAgo: 6, by: 'Lena Johansson', dep: DEPARTURES.terminal[1], status: 'Öppen' },
+      { id: 1, unit: 'ship', dep: PREVIOUS_DEP, kat: 'Hytt', plats: 'Hytt 7312', beskr: 'Duschen fungerar inte. Passagerare har klagat två gånger.', sev: 'Hög', hoursAgo: 14, by: 'Oskar Nilsson', status: 'Öppen', recurring: true },
+      { id: 2, unit: 'ship', dep: CURRENT_DEP, kat: 'Restaurang/butik', plats: 'Restaurang', beskr: 'Kortläsaren vid kassa 2 är trasig, lång kö.', sev: 'Medel', hoursAgo: 2, by: 'Oskar Nilsson', status: 'Öppen' },
+      { id: 3, unit: 'ship', dep: PREVIOUS_DEP, kat: 'Skyltning/hitta', plats: 'Bildäck', beskr: 'Skylten till trappa B saknas.', sev: 'Låg', hoursAgo: 9, by: 'Maria Lindqvist', status: 'Öppen' },
+      { id: 4, unit: 'ship', dep: CURRENT_DEP, kat: 'Teknik/wifi', plats: 'Däck 9', beskr: 'Wifi fungerar inte i loungen.', sev: 'Medel', hoursAgo: 1, by: 'Oskar Nilsson', status: 'Öppen' },
+      { id: 5, unit: 'terminal', dep: null, kat: 'Skyltning/hitta', plats: 'Incheckning', beskr: 'Skylten till incheckning 3 har ramlat ner.', sev: 'Hög', hoursAgo: 3, by: 'Lena Johansson', status: 'Öppen' },
+      { id: 6, unit: 'terminal', dep: null, kat: 'Städ', plats: 'Väntehall', beskr: 'Papperskorgarna är fulla.', sev: 'Låg', hoursAgo: 6, by: 'Lena Johansson', status: 'Öppen' },
+      // Arkiv (stängda)
+      { id: 20, unit: 'ship', dep: 'Göteborg → Frederikshavn 2 dec 08:00', kat: 'Hytt', plats: 'Hytt 7312', beskr: 'Duschen läcker.', sev: 'Medel', hoursAgo: 220, by: 'Oskar Nilsson', status: 'Åtgärdad', vad: 'Bytte packning i blandaren.', closedBy: 'Maria Lindqvist' },
+      { id: 21, unit: 'ship', dep: 'Göteborg → Frederikshavn 5 dec 08:00', kat: 'Hytt', plats: 'hytt 7312 ', beskr: 'Duschen ger inget varmvatten.', sev: 'Hög', hoursAgo: 150, by: 'Oskar Nilsson', status: 'Kan inte åtgärdas ombord', vad: 'Behöver tekniker i hamn.', closedBy: 'Maria Lindqvist', recurring: true },
+      { id: 22, unit: 'ship', dep: 'Frederikshavn → Göteborg 6 dec 12:00', kat: 'Skyltning/hitta', plats: 'Bildäck', beskr: 'Skylt till trappa B lös.', sev: 'Låg', hoursAgo: 120, by: 'Maria Lindqvist', status: 'Åtgärdad', vad: 'Skruvade fast skylten.', closedBy: 'Maria Lindqvist' },
+      { id: 23, unit: 'ship', dep: 'Göteborg → Frederikshavn 8 dec 08:00', kat: 'Teknik/wifi', plats: 'Däck 9', beskr: 'Wifi nere i loungen.', sev: 'Medel', hoursAgo: 80, by: 'Oskar Nilsson', status: 'Åtgärdad', vad: 'Startade om routern.', closedBy: 'Maria Lindqvist' },
+      { id: 24, unit: 'ship', dep: 'Frederikshavn → Göteborg 9 dec 12:00', kat: 'Teknik/wifi', plats: 'Däck 9', beskr: 'Wifi nere igen.', sev: 'Medel', hoursAgo: 50, by: 'Oskar Nilsson', status: 'Åtgärdad', vad: 'Startade om routern.', closedBy: 'Maria Lindqvist', recurring: true },
+      { id: 25, unit: 'terminal', dep: null, kat: 'Städ', plats: 'Väntehall', beskr: 'Spill på golvet.', sev: 'Låg', hoursAgo: 70, by: 'Lena Johansson', status: 'Åtgärdad', vad: 'Torkade upp.', closedBy: 'Lena Johansson' },
     ],
-    handover: { text: 'Hytt 7214: dusch trasig sedan i går, tekniker är meddelad men inte varit här. Kortläsaren i restaurangen krånglar fortfarande.', by: 'Erik Holm', time: '06:58' },
-    messages: [
-      { id: 1, text: 'Välkommen ombord! Restaurangen öppnar kl. 19:15.', time: '18:20' },
-    ],
-    nextId: 7, nextMsgId: 2,
+    handover: { text: 'Hytt 7312: duschen trasig sedan förra avgången, tekniker är meddelad. Kortläsaren i restaurangen krånglar.', by: 'Erik Holm', time: '07:50' },
+    messages: [ { id: 1, text: 'Välkommen ombord! Restaurangen öppnar kl. 08:30.', time: '07:40' } ],
+    nextId: 30, nextMsgId: 2,
   };
 }
 
 // ---------- Helpers ----------
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ago = h => h < 1 ? 'nyss' : `för ${h} h sedan`;
-const isOverdue = p => p.sev === 'Hög' && p.hoursAgo > SHIFT_HOURS && p.status === 'Öppen';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = h => h < 1 ? 'nyss' : h < 48 ? `för ${h} h sedan` : `för ${Math.round(h / 24)} dagar sedan`;
+const isOpen = p => p.status === 'Öppen';
+const isOverdue = p => p.sev === 'Hög' && isOpen(p) && p.unit === 'ship' && p.dep !== CURRENT_DEP;
 const canLog = u => ['besattning', 'hamn', 'skiftledare'].includes(u.role);
 const isLead = u => u.role === 'skiftledare';
+const where = p => p.unit === 'ship' ? `${SHIP} · ${p.dep}` : TERMINAL;
+const inScope = p => state.user.unit === 'all' ? (state.filter === 'all' || p.unit === state.filter) : p.unit === state.user.unit;
+const canEdit = p => isOpen(p) && (isLead(state.user) || (p.by === state.user.name && (p.unit === 'terminal' || p.dep === CURRENT_DEP)));
+const normPlats = s => s.trim().toLowerCase();
 
 function visibleProblems() {
-  const u = state.user;
-  let list = state.problems.filter(p => p.status === 'Öppen');
-  if (u.unit === 'all') { if (state.filter !== 'all') list = list.filter(p => p.unit === state.filter); }
-  else list = list.filter(p => p.unit === u.unit);
-  return list.sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev] || b.hoursAgo - a.hoursAgo);
+  return state.problems.filter(p => isOpen(p) && inScope(p))
+    .sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev] || b.hoursAgo - a.hoursAgo);
 }
-
-function go(view, extra = {}) {
-  Object.assign(state, { view, errors: {}, modal: null }, extra);
-  render();
-  const ph = document.getElementById('phone'); ph.scrollIntoView({ block: 'nearest' });
-}
+function go(view, extra = {}) { Object.assign(state, { view, errors: {}, modal: null }, extra); render(); }
 function login(id) { state.user = USERS[id]; state.filter = 'all'; go('list', { toast: null }); }
 function logout() { state.user = null; go('login', { toast: null }); }
 function startFlow(id) { resetState(); if (id === 'public') go('public', { fromStaff: false }); else go('login'); }
@@ -182,6 +185,17 @@ function staffHeader(title, back) {
       <button class="link" onclick="logout()">Logga ut</button></div>
       ${back ? `<h2 style="margin-top:8px">${esc(title)}</h2>` : ''}
       <div class="who">${esc(u.name)} · ${esc(u.roleLabel)} · ${esc(u.unitLabel)}</div></header>`;
+}
+function problemCard(p, clickable = true) {
+  const u = state.user;
+  return `<div class="card ${clickable ? 'clickable' : ''}" ${clickable ? `onclick="go('detail',{selected:${p.id}})" role="button" tabindex="0"` : ''}>
+    <div class="head"><div class="title">${esc(p.plats)}</div><span class="badge b-${p.sev}">${p.sev}</span></div>
+    <div class="meta" style="margin-top:0">${esc(p.kat)}</div>
+    <div>${esc(p.beskr)}</div>
+    <div class="meta">${esc(p.by)} · ${ago(p.hoursAgo)}${u.unit === 'all' ? ' · ' + (p.unit === 'ship' ? SHIP : TERMINAL) : ''}${!isOpen(p) ? ' · ' + esc(p.status) : ''}</div>
+    ${isLead(u) && isOverdue(p) ? `<span class="flag">Öppet &gt; 1 skift</span>` : ''}
+    ${u.role === 'rutt' && p.recurring ? `<span class="flag" style="background:#6b4fa0">Återkommande</span>` : ''}
+  </div>`;
 }
 
 const VIEWS = {
@@ -202,78 +216,82 @@ const VIEWS = {
 
   list() {
     const u = state.user, list = visibleProblems();
-    const title = u.unit === 'all' ? 'Alla öppna problem' : 'Öppna problem';
-    return `<div class="viewlabel">V-2</div>${staffHeader(title)}
+    return `<div class="viewlabel">V-2</div>${staffHeader(u.unit === 'all' ? 'Alla öppna problem' : 'Öppna problem')}
     <main>
       ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
-      ${isLead(u) && state.handover ? `<div class="handover"><div class="title">Överlämning från förra skiftet</div><div class="msgtext">${esc(state.handover.text)}</div><div class="card meta" style="border:none;padding:0;margin-top:4px">${esc(state.handover.by)} · kl. ${esc(state.handover.time)}</div></div>` : ''}
-      ${isLead(u) ? `<div class="row"><button onclick="go('handover')">Skriv överlämning</button><button onclick="go('messages')">Passagerar­meddelanden</button></div>` : ''}
+      ${isLead(u) && u.unit === 'ship' && state.handover ? `<div class="handover"><div class="title">Överlämning från förra skiftet</div><div class="msgtext">${esc(state.handover.text)}</div><div class="meta" style="font-size:12px;color:var(--muted);margin-top:4px">${esc(state.handover.by)} · kl. ${esc(state.handover.time)}</div></div>` : ''}
+      ${isLead(u) && u.unit === 'ship' ? `<div class="row"><button onclick="go('handover')">Skriv överlämning</button><button onclick="go('messages')">Passagerar­meddelanden</button></div>` : ''}
       ${u.unit === 'all' ? `<div><label for="flt">Visa</label><select id="flt" onchange="state.filter=this.value;render()">
           <option value="all" ${state.filter === 'all' ? 'selected' : ''}>Hela rutten</option>
-          <option value="ship" ${state.filter === 'ship' ? 'selected' : ''}>M/S Nordvind</option>
-          <option value="terminal" ${state.filter === 'terminal' ? 'selected' : ''}>Terminal Göteborg</option></select></div>
+          <option value="ship" ${state.filter === 'ship' ? 'selected' : ''}>${SHIP}</option>
+          <option value="terminal" ${state.filter === 'terminal' ? 'selected' : ''}>${TERMINAL}</option></select></div>
+          <button onclick="go('recurring')">Återkommande problem ›</button>
           <div class="note">Du har läsbehörighet. Du kan inte logga, ändra eller stänga problem.</div>` : ''}
       ${canLog(u) ? `<button class="primary" onclick="newProblem()">+ Nytt problem</button>` : ''}
-      <div class="section-title">${list.length} öppna · Hög först</div>
-      ${list.length ? list.map(p => `
-        <div class="card clickable" onclick="go('detail',{selected:${p.id}})" role="button" tabindex="0">
-          <div class="head"><div class="title">${esc(p.plats)}</div><span class="badge b-${p.sev}">${p.sev}</span></div>
-          <div>${esc(p.beskr)}</div>
-          <div class="meta">${esc(p.by)} · ${ago(p.hoursAgo)}${u.unit === 'all' ? ' · ' + (p.unit === 'ship' ? 'M/S Nordvind' : 'Terminal Göteborg') : ''}</div>
-          ${isLead(u) && isOverdue(p) ? `<span class="flag">Öppet &gt; 1 skift</span>` : ''}
-        </div>`).join('') : `<div class="empty">Inga öppna problem</div>`}
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="section-title">${list.length} öppna · Hög först</div><button class="link" style="flex:0" onclick="go('archive',{q:''})">Arkiv ›</button></div>
+      ${list.length ? list.map(p => problemCard(p)).join('') : `<div class="empty">Inga öppna problem</div>`}
     </main>`;
   },
 
-  newProblem() {
-    const u = state.user, f = state.form, e = state.errors;
-    const deps = DEPARTURES[u.unit];
-    return `<div class="viewlabel">V-3</div>${staffHeader('Nytt problem', "go('list')")}
+  form() {
+    const u = state.user, f = state.form, e = state.errors, edit = !!f.id;
+    return `<div class="viewlabel">V-3</div>${staffHeader(edit ? 'Ändra problem #' + f.id : 'Nytt problem', edit ? `go('detail',{selected:${f.id}})` : "go('list')")}
     <main>
-      <div><label for="dep">Avgång</label><select id="dep">${deps.map(d => `<option ${f.dep === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
-      <div class="field ${e.plats ? 'err' : ''}"><label for="plats">Plats</label><input id="plats" value="${esc(f.plats || '')}" placeholder="${u.unit === 'ship' ? 'T.ex. Däck 7, hytt 7214 eller Restaurang' : 'T.ex. Incheckning eller Väntehall'}"></div>
-      <div class="field ${e.beskr ? 'err' : ''}"><label for="beskr">Beskrivning</label><textarea id="beskr" placeholder="Vad är problemet? Skriv gärna om en passagerare har påpekat det.">${esc(f.beskr || '')}</textarea></div>
+      ${u.unit === 'ship'
+        ? `<div><label for="dep">Avgång</label><select id="dep">${DEPARTURES.map(d => `<option ${f.dep === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>`
+        : `<div class="note">Problemet kopplas till ${TERMINAL}, inte till någon avgång.</div>`}
+      <div class="field ${e.kat ? 'err' : ''}"><label for="kat">Kategori</label><select id="kat"><option value="">Välj kategori…</option>${CATEGORIES.map(c => `<option ${f.kat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <div class="note" style="margin-top:6px">⚠ Säkerhetsärenden loggas inte här. Använd säkerhetsrapporteringen. Är du osäker, fråga skiftledaren.</div></div>
+      <div class="field ${e.plats ? 'err' : ''}"><label for="plats">Plats</label><input id="plats" value="${esc(f.plats || '')}" placeholder="${u.unit === 'ship' ? 'T.ex. Däck 7, hytt 7312 eller Restaurang' : 'T.ex. Incheckning eller Väntehall'}"></div>
       <div class="field ${e.sev ? 'err' : ''}"><label>Svårighetsgrad</label><div class="sevs">
         ${['Låg', 'Medel', 'Hög'].map(s => `<label><input type="radio" name="sev" value="${s}" ${f.sev === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}
       </div></div>
-      ${Object.keys(e).length ? `<div class="errmsg">Fyll i plats, beskrivning och svårighetsgrad.</div>` : ''}
+      <div class="field ${e.beskr ? 'err' : ''}"><label for="beskr">Beskrivning</label><textarea id="beskr" placeholder="Vad är problemet? Skriv gärna om en passagerare har påpekat det.">${esc(f.beskr || '')}</textarea></div>
+      ${Object.keys(e).length ? `<div class="errmsg">Fyll i kategori, plats, svårighetsgrad och beskrivning.</div>` : ''}
       <button class="primary" onclick="saveProblem()">Spara</button>
-      <button onclick="go('list')">Avbryt</button>
+      <button onclick="${edit ? `go('detail',{selected:${f.id}})` : "go('list')"}">Avbryt</button>
     </main>`;
   },
 
   detail() {
     const u = state.user, p = state.problems.find(x => x.id === state.selected);
-    return `<div class="viewlabel">V-4</div>${staffHeader('Problem #' + p.id, "go('list')")}
+    return `<div class="viewlabel">V-4</div>${staffHeader('Problem #' + p.id, isOpen(p) ? "go('list')" : "go('archive')")}
     <main>
       <div class="head" style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:17px">${esc(p.plats)}</strong><span class="badge b-${p.sev}">${p.sev}</span></div>
       ${isLead(u) && isOverdue(p) ? `<span class="flag" style="align-self:flex-start">Öppet &gt; 1 skift</span>` : ''}
+      ${u.role === 'rutt' && p.recurring ? `<span class="flag" style="align-self:flex-start;background:#6b4fa0">Återkommande</span>` : ''}
       <dl>
+        <dt>Kategori</dt><dd>${esc(p.kat)}</dd>
         <dt>Beskrivning</dt><dd>${esc(p.beskr)}</dd>
-        <dt>Avgång</dt><dd>${esc(p.dep)}</dd>
+        <dt>${p.unit === 'ship' ? 'Avgång' : 'Terminal'}</dt><dd>${esc(p.unit === 'ship' ? p.dep : TERMINAL)}</dd>
         <dt>Status</dt><dd>${esc(p.status)}</dd>
-        <dt>Loggat av</dt><dd>${esc(p.by)}</dd>
-        <dt>Loggat</dt><dd>${ago(p.hoursAgo)}</dd>
-        ${p.closedBy ? `<dt>Stängt av</dt><dd>${esc(p.closedBy)}</dd>` : ''}
-        ${p.comment ? `<dt>Kommentar</dt><dd>${esc(p.comment)}</dd>` : ''}
+        <dt>Loggat av</dt><dd>${esc(p.by)}, ${ago(p.hoursAgo)}</dd>
+        ${p.changedBy ? `<dt>Ändrat av</dt><dd>${esc(p.changedBy)}</dd>` : ''}
+        ${p.closedBy ? `<dt>Stängt av</dt><dd>${esc(p.closedBy)}</dd><dt>Vad gjordes</dt><dd>${esc(p.vad)}</dd>` : ''}
       </dl>
-      ${isLead(u) && p.status === 'Öppen' ? `<button class="primary" onclick="state.modal='close';render()">Stäng problemet</button>` : ''}
+      ${canEdit(p) ? `<button onclick="editProblem(${p.id})">Ändra</button>` : ''}
+      ${isLead(u) && isOpen(p) ? `<button class="primary" onclick="state.modal='close';render()">Stäng problemet</button>` : ''}
       ${u.role === 'rutt' ? `<div class="note">Du har läsbehörighet och kan inte ändra eller stänga problemet.</div>` : ''}
-      ${['besattning', 'hamn'].includes(u.role) ? `<div class="note">Skiftledaren stänger problemet när det är åtgärdat.</div>` : ''}
+      ${['besattning', 'hamn'].includes(u.role) && isOpen(p) ? `<div class="note">Skiftledaren stänger problemet när det är åtgärdat.${p.by === u.name && !canEdit(p) ? ' Du kan bara rätta ditt problem under samma skift.' : ''}</div>` : ''}
     </main>
     ${state.modal === 'close' ? `<div class="modal-bg"><div class="modal" role="dialog" aria-label="Stäng problemet">
-      <h3>Stäng problemet?</h3>
-      <div><label for="cmt">Vad gjordes? (valfritt)</label><textarea id="cmt" placeholder="T.ex. Tekniker bytte blandaren"></textarea></div>
-      <button class="primary" onclick="closeProblem()">Ja, stäng</button>
-      <button onclick="state.modal=null;render()">Avbryt</button>
+      <h3>Stäng problemet</h3>
+      <div class="field ${state.errors.st ? 'err' : ''}"><label>Status</label><div class="sevs">
+        ${CLOSED.map(s => `<label><input type="radio" name="st" value="${s}"><span>${s}</span></label>`).join('')}</div></div>
+      <div class="field ${state.errors.vad ? 'err' : ''}"><label for="cmt">Vad gjordes?</label><textarea id="cmt" placeholder="T.ex. Tekniker bytte blandaren"></textarea></div>
+      ${state.errors.st ? `<div class="errmsg">Välj status.</div>` : ''}
+      ${state.errors.vad ? `<div class="errmsg">Skriv kort vad som gjordes.</div>` : ''}
+      <button class="primary" onclick="closeProblem()">Stäng</button>
+      <button onclick="state.modal=null;state.errors={};render()">Avbryt</button>
     </div></div>` : ''}`;
   },
 
   handover() {
-    const open = state.problems.filter(p => p.status === 'Öppen' && p.unit === 'ship').sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev]);
+    const open = state.problems.filter(p => isOpen(p) && p.unit === 'ship').sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev]);
     return `<div class="viewlabel">V-5</div>${staffHeader('Överlämning', "go('list')")}
     <main>
-      <div class="section-title">${open.length} öppna problem lämnas över</div>
+      <div class="note">Avgång: ${esc(CURRENT_DEP)}. Avgången avslutas när överlämningen sparas.</div>
+      <div class="section-title">${open.length} öppna problem följer med fartyget</div>
       ${open.length ? open.map(p => `<div class="card"><div class="head"><div class="title">${esc(p.plats)}</div><span class="badge b-${p.sev}">${p.sev}</span></div><div class="meta">${esc(p.beskr)}</div></div>`).join('') : `<div class="empty">Inga öppna problem</div>`}
       <div class="field ${state.errors.ho ? 'err' : ''}"><label for="ho">Kommentar till nästa skift</label><textarea id="ho" placeholder="Vad behöver nästa skiftledare veta?"></textarea></div>
       ${state.errors.ho ? `<div class="errmsg">Skriv en kommentar till nästa skift.</div>` : ''}
@@ -284,10 +302,10 @@ const VIEWS = {
   messages() {
     return `<div class="viewlabel">V-6</div>${staffHeader('Passagerarmeddelanden', "go('list')")}
     <main>
-      <div class="note">Avgång: ${esc(DEPARTURES.ship[0])}. Meddelanden syns för alla på avgångens publika sida.</div>
+      <div class="note">Avgång: ${esc(CURRENT_DEP)}. Meddelanden syns för alla på avgångens publika sida.</div>
       <div class="field ${state.errors.msg ? 'err' : ''}"><label for="msg">Nytt meddelande</label>
-        <textarea id="msg" maxlength="600" oninput="document.getElementById('cnt').textContent=this.value.length+' / 500'" placeholder="T.ex. Restaurangen öppnar 30 minuter senare.">${esc(state.form.msg || '')}</textarea>
-        <div class="counter" id="cnt">${(state.form.msg || '').length} / 500</div></div>
+        <textarea id="msg" maxlength="300" oninput="document.getElementById('cnt').textContent=this.value.length+' / 200'" placeholder="T.ex. Restaurangen öppnar 30 minuter senare.">${esc(state.form.msg || '')}</textarea>
+        <div class="counter" id="cnt">${(state.form.msg || '').length} / 200</div></div>
       ${state.errors.msg ? `<div class="errmsg">${state.errors.msg}</div>` : ''}
       ${state.modal === 'preview' ? `<div class="section-title">Förhandsgranskning</div><div class="msg"><div class="msgtext">${esc(state.form.msg)}</div><div class="meta">Publiceras nu</div></div>` : ''}
       <div class="row"><button onclick="previewMsg()">Förhandsgranska</button><button class="primary" onclick="publishMsg()">Publicera</button></div>
@@ -300,12 +318,39 @@ const VIEWS = {
 
   public() {
     return `<div class="viewlabel">V-7</div>
-    <div class="public-head"><div class="brand">Din avgång · publik sida</div><h2 style="margin:4px 0 0">Göteborg → Kiel</h2><div class="who" style="font-size:13px;color:var(--muted)">8 december · avgår 18:45 · M/S Nordvind</div></div>
+    <div class="public-head"><div class="brand">Din avgång · publik sida</div><h2 style="margin:4px 0 0">Göteborg → Frederikshavn</h2><div class="who" style="font-size:13px;color:var(--muted)">11 december · avgår 08:00 · ${SHIP}</div></div>
     <main>
       <div class="section-title">Meddelanden ombord</div>
       ${state.messages.length ? state.messages.slice().reverse().map(m => `<div class="msg"><div class="msgtext">${esc(m.text)}</div><div class="meta">kl. ${esc(m.time)}</div></div>`).join('') : `<div class="empty">Inga meddelanden för den här avgången</div>`}
       <div class="note">Sidan visar bara meddelanden. Ingen inloggning behövs.</div>
       ${state.fromStaff ? `<button onclick="go('messages',{toast:null})">‹ Tillbaka till Servicelogg</button>` : ''}
+    </main>`;
+  },
+
+  recurring() {
+    const groups = {};
+    state.problems.filter(p => p.unit === 'ship' && p.hoursAgo <= 30 * 24).forEach(p => {
+      const k = p.kat + '|' + normPlats(p.plats);
+      (groups[k] = groups[k] || { kat: p.kat, plats: p.plats.trim(), n: 0 }).n++;
+    });
+    const top = Object.values(groups).filter(g => g.n > 1).sort((a, b) => b.n - a.n).slice(0, 5);
+    return `<div class="viewlabel">V-8</div>${staffHeader('Återkommande problem', "go('list')")}
+    <main>
+      <div class="note">Samma kategori och plats inom 30 dagar räknas som samma problem. Platsen jämförs utan hänsyn till stora/små bokstäver och mellanslag.</div>
+      <div class="section-title">${SHIP} · topp fem senaste 30 dagarna</div>
+      ${top.length ? top.map((g, i) => `<div class="card"><div class="head"><div class="title">${i + 1}. ${esc(g.plats)}</div><span class="badge b-Medel">${g.n} gånger</span></div><div class="meta">${esc(g.kat)}</div></div>`).join('') : `<div class="empty">Inga återkommande problem de senaste 30 dagarna</div>`}
+    </main>`;
+  },
+
+  archive() {
+    const q = state.q.trim().toLowerCase();
+    const list = state.problems.filter(p => !isOpen(p) && inScope(p) && (!q || (p.plats + ' ' + p.kat + ' ' + p.beskr).toLowerCase().includes(q)))
+      .sort((a, b) => a.hoursAgo - b.hoursAgo);
+    return `<div class="viewlabel">V-9</div>${staffHeader('Arkiv', "go('list')")}
+    <main>
+      <div><label for="q">Sök bland stängda problem</label><input id="q" value="${esc(state.q)}" placeholder="T.ex. hytt 7312 eller wifi" oninput="state.q=this.value;renderKeep('q')"></div>
+      <div class="section-title">${list.length} stängda · ett år bakåt</div>
+      ${list.length ? list.map(p => problemCard(p)).join('') : `<div class="empty">Inga problem hittades</div>`}
     </main>`;
   },
 };
@@ -317,41 +362,53 @@ function tryLogin() {
   if (hit && document.getElementById('pw').value) login(hit[0]);
   else { state.errors = { login: 'Fel e-post eller lösenord.' }; render(); }
 }
-function newProblem() { state.form = { dep: DEPARTURES[state.user.unit][0] }; go('newProblem', { toast: null }); }
-function saveProblem() {
-  const f = {
-    dep: document.getElementById('dep').value,
+function newProblem() { state.form = { dep: CURRENT_DEP }; go('form', { toast: null }); }
+function editProblem(id) { const p = state.problems.find(x => x.id === id); state.form = { ...p }; go('form', { toast: null }); }
+function readForm() {
+  const d = document.getElementById('dep');
+  return {
+    dep: d ? d.value : null,
+    kat: document.getElementById('kat').value,
     plats: document.getElementById('plats').value.trim(),
     beskr: document.getElementById('beskr').value.trim(),
     sev: (document.querySelector('input[name=sev]:checked') || {}).value,
   };
-  state.form = f;
-  const e = {}; if (!f.plats) e.plats = 1; if (!f.beskr) e.beskr = 1; if (!f.sev) e.sev = 1;
+}
+function saveProblem() {
+  const f = readForm(), u = state.user, editId = state.form.id;
+  state.form = { ...state.form, ...f };
+  const e = {}; if (!f.kat) e.kat = 1; if (!f.plats) e.plats = 1; if (!f.beskr) e.beskr = 1; if (!f.sev) e.sev = 1;
   if (Object.keys(e).length) { state.errors = e; render(); return; }
-  state.problems.push({ id: state.nextId++, unit: state.user.unit, ...f, hoursAgo: 0, by: state.user.name, status: 'Öppen' });
+  if (editId) {
+    const p = state.problems.find(x => x.id === editId);
+    Object.assign(p, f, { dep: p.unit === 'ship' ? f.dep : null, changedBy: u.name });
+    state.form = {}; go('detail', { selected: editId }); return;
+  }
+  const recurring = state.problems.some(p => p.unit === u.unit && p.kat === f.kat && normPlats(p.plats) === normPlats(f.plats) && p.hoursAgo <= 30 * 24);
+  state.problems.push({ id: state.nextId++, unit: u.unit, ...f, dep: u.unit === 'ship' ? f.dep : null, hoursAgo: 0, by: u.name, status: 'Öppen', recurring });
   state.form = {};
-  go('list', { toast: 'Problemet är sparat.' });
+  go('list', { toast: 'Problemet är sparat.' + (recurring ? ' Det är markerat som återkommande.' : '') });
 }
 function closeProblem() {
+  const st = (document.querySelector('input[name=st]:checked') || {}).value;
+  const vad = document.getElementById('cmt').value.trim();
+  const e = {}; if (!st) e.st = 1; if (!vad) e.vad = 1;
+  if (Object.keys(e).length) { state.errors = e; state.modal = 'close'; render(); return; }
   const p = state.problems.find(x => x.id === state.selected);
-  p.status = 'Stängd'; p.closedBy = state.user.name; p.comment = document.getElementById('cmt').value.trim();
-  go('list', { toast: `Problem #${p.id} är stängt.` });
+  Object.assign(p, { status: st, vad, closedBy: state.user.name });
+  go('list', { toast: `Problem #${p.id} är stängt (${st}).` });
 }
 function saveHandover() {
   const t = document.getElementById('ho').value.trim();
   if (!t) { state.errors = { ho: 1 }; render(); return; }
   state.handover = { text: t, by: state.user.name, time: 'nu' };
-  go('list', { toast: 'Överlämningen är sparad och visas för nästa skiftledare.' });
+  go('list', { toast: 'Överlämningen är sparad och avgången är avslutad. Öppna problem följer med fartyget.' });
 }
 function readMsg() { state.form.msg = document.getElementById('msg').value; return state.form.msg.trim(); }
-function validMsg(t) {
-  if (!t) return 'Skriv ett meddelande.';
-  if (t.length > 500) return 'Meddelandet får vara högst 500 tecken.';
-  return null;
-}
-function previewMsg() { const t = readMsg(); const err = validMsg(t); state.errors = err ? { msg: err } : {}; state.modal = err ? null : 'preview'; state.toast = null; render(); }
+function validMsg(t) { if (!t) return 'Skriv ett meddelande.'; if (t.length > 200) return 'Meddelandet får vara högst 200 tecken.'; return null; }
+function previewMsg() { const t = readMsg(), err = validMsg(t); state.errors = err ? { msg: err } : {}; state.modal = err ? null : 'preview'; state.toast = null; render(); }
 function publishMsg() {
-  const t = readMsg(); const err = validMsg(t);
+  const t = readMsg(), err = validMsg(t);
   if (err) { state.errors = { msg: err }; state.modal = null; render(); return; }
   state.messages.push({ id: state.nextMsgId++, text: t, time: 'nu' });
   state.form.msg = ''; state.errors = {}; state.modal = null; state.toast = 'Meddelandet är publicerat på den publika sidan.'; render();
@@ -363,6 +420,7 @@ function render() {
   ph.innerHTML = VIEWS[state.view]();
   ph.querySelectorAll('.card.clickable').forEach(c => c.addEventListener('keydown', ev => { if (ev.key === 'Enter') c.click(); }));
 }
+function renderKeep(id) { const pos = document.getElementById(id).selectionStart; render(); const el = document.getElementById(id); el.focus(); el.setSelectionRange(pos, pos); }
 
 resetState(); render();
 </script>

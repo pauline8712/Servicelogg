@@ -1,18 +1,24 @@
 # AI-logg
 
-Verktyg: Claude (Anthropic). Jag har läst igenom allt som AI tagit fram och kontrollerat det mot kundens svar och uppgiftens krav.
+Verktyg: Claude (Anthropic).
 
-| Datum | Vad jag använde AI till | Vad jag själv gjorde och ändrade |
+
+## Logg
+| Datum | Vad AI gjorde | Vad jag själv gjorde och bestämde |
 |---|---|---|
-| 2026-12-01 | Feedback på mina kundfrågor. Skelett (rubriker) för docs-filerna, README och tabellen i 02-kundfragor. Instruktionsfil för att sätta upp GitHub Project (etiketter, milestones, docs-issues, fält och iterationer). | Skrev kundfrågorna själv och skickade dem till kunden. Skapade repot och Projectet. Satte upp vyerna och automatiseringarna i webbläsaren. |
-| 2026-12-07 | Kontroll av hur långt jag kommit med Del A jämfört med kraven. | Skrev företagsbeskrivningen i 01 med egna ord och tog fram källor. Förde in kundens svar (Robin, 7 dec) i 02. |
-| 2026-12-08 | **01-foretaget:** förklaring av begreppen intressenter, personas, problem i en mening och scope. AI skrev intressenter, personas, problemet i en mening och scope utifrån min text och kundens svar, och rättade språket i min text. | Skrev stycket om problemet och lade till källor själv. Bad om att personan Ahmed Karimi skulle byta namn, och den heter nu Oskar Nilsson överallt. Kontrollerade att rollerna stämmer med kundens svar. |
-| 2026-12-08 | **02-kundfragor:** AI skrev kolumnen "Vad det ändrade" för alla tio svar. | Frågorna och svaren är mina och kundens. Uppdaterade formuleringen av fråga 8. |
-| 2026-12-08 | **03-use-cases:** AI skrev aktörstabell, use case-diagram i Mermaid och sex use cases med flöden. | Läste igenom och kontrollerade att diagrammet visas på GitHub. |
-| 2026-12-08 | **04-user-stories:** AI skrev 21 user stories med Givet/När/Så, MoSCoW-prioritering och sex missbruksberättelser utifrån use cases och kundens svar. | Kontrollerade prioriteringen mot kundens svar. Antagandet att ett skift är 12 timmar ska bekräftas med kunden. |
-| 2026-12-08 | **05-design:** AI gjorde skisser, wireframes för sju vyer och den klickbara HTML-prototypen. Skisserna är AI-genererade i handritad stil, inte ritade av mig. | Klickade igenom prototypen. Slog på GitHub Pages så att prototypen har en länk. |
-| 2026-12-08 | **06-teknisk-plan:** AI skrev ER-diagram, arkitekturskiss, API-endpoints, behörighetsmatris och två mätvärden. | Läste igenom planen. _(Fyll i om du ändrade något, t.ex. teknikval.)_ |
-| 2026-12-08 | **GitHub Project:** AI kontrollerade Projectet mot kraven och rättade fältalternativ (Role, Won't, Bug), Roadmap-vyns datum, filtret i Must-vyn och gjorde Projectet publikt. AI skrev skriptet `scripts/skapa-issues.ps1` som skapade epics, stories och missbruksberättelser som issues. AI tog skärmdumparna i docs/board. | Körde skriptet själv. Epics, stories och missbruksberättelser skapades som issues den 8 december, alltså efter deadline för Del A. Innehållet fanns redan i docs/04. |
+| 1 dec | Gav feedback på mina kundfrågor. Skrev rubriker för docs-filerna, README och tabellen i 02. Skrev en instruktionsfil för att sätta upp GitHub Project. | Skrev kundfrågorna och skickade dem till kunden. Skapade repot och Projectet och satte upp vyer och automatiseringar. |
+| 7 dec | Jämförde det jag hade gjort med kraven för Del A. | Skrev företagsbeskrivningen i 01 med egna ord och källor. Förde in kundens svar i 02. |
+| 8 dec | **01:** Förklarade begreppen intressenter, personas, problem i en mening och scope. Skrev intressenter, personas, problemet i en mening och scope, och rättade språket i min text. | Skrev stycket om problemet och källorna. |
+| 8 dec | **02:** Skrev kolumnen "Vad det ändrade" för mina tio svar. | Frågorna är mina. Ändrade formuleringen av fråga 8. |
+| 8 dec | **03, 04, 06:** Skrev use cases, user stories och missbruksberättelser utifrån sammanfattning| Läste igenom. Ändrade inget i sak. |
+| 8 dec | **05:** Gjorde skisser (i handritad stil, inte ritade av mig), wireframes och den klickbara prototypen. | Klickade igenom prototypen och slog på GitHub Pages. |
+| 8 dec | **GitHub Project:** Kontrollerade Projectet mot kraven, rättade fält och vyer, skrev skriptet som skapade issues och tog skärmdumparna. | Körde skriptet. Issues skapades efter deadline för Del A. |
+| 8 dec | **AI-logg:** Skrev ett första utkast till loggen och putsade min text om vad jag lärt mig. | Skrev "Vad jag lärt mig" själv. |
+| 11 dec | **02:** Förklarade feedbacken, jämförde hela kundtråden med min lösning och listade skillnaderna med källa.| Läste kundtråden. Bestämde att rätta alla skillnader, inte bara de fyra läraren nämnde. Bestämde numreringen T1–T15 och att mina rader 1–10 bara ska handla om mina egna svar. Såg att "Före …" lät som att kunden hade ändrat sig och bad om omformulering. Valde seedning i stället för admin. |
+| 11 dec | **04:** Skrev om user stories enligt feedbacken och kundtråden, och lade till nya stories och missbruksberättelser. | Bestämde MoSCoW (logga och överlämning Must, mönster Should, passagerarmeddelanden Could), den nya epicen "Mönster", var säkerhetshänvisningen ska ligga och att skiftledaren är samma roll ombord och på terminalen. |
+
 
 ## Vad jag lärt mig
-Jag har lärt mig att det lönar sig att förbereda sig ordentligt, och att kundens svar kan ändra hur man ska bygga och forma projektet. Till exempel fick jag fyra roller i stället för två efter Robins svar. Jag har också lärt mig vad en klickbar prototyp är, och att man kan publicera den som en länk direkt från GitHub med GitHub Pages. Det visste jag inte innan.
+Jag har lärt mig att det lönar sig att förbereda sig ordentligt, och att kundens svar kan ändra hur man ska bygga och forma projektet. Till exempel fick jag fler roller än jag trodde efter Robins svar. Jag har också lärt mig vad en klickbar prototyp är, och att man kan publicera den som en länk direkt från GitHub med GitHub Pages. Det visste jag inte innan.
+
+Efter feedbacken lärde jag mig att läsa hela kundtråden, inte bara svaren på mina egna frågor, eftersom kunden svarar alla som har samma case. Jag lärde mig också att inte låta AI gissa när information saknas, utan att själv bestämma eller fråga kunden.

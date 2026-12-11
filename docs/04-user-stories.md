@@ -6,6 +6,15 @@
 - **Could** – bra att ha, byggs om tid finns
 - **Won't** – medvetet bortvalt i den här versionen
 
+Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md)): att logga och lämna över problem mellan skift är viktigast och är Must. Mönster (återkommande problem) kommer i andra hand och är Should. Passagerarmeddelanden kommer sist och är Could.
+
+## Begrepp
+- **Skift:** ett skift är en avgång (se T6 i 02). "Öppet mer än ett skift" betyder att problemet har följt med till minst en avgång till.
+- **Skiftledare:** samma roll ombord och på terminalen. Skiftledaren ombord hör till ett fartyg, skiftledaren på terminalen hör till en terminal (se T7 i 02).
+- **Problem ombord** hör till fartyget och en avgång. **Problem i terminalen** hör till terminalen och inte till någon avgång (se T7 i 02).
+- **Status:** Öppen, Åtgärdad eller Kan inte åtgärdas ombord (se T5 i 02).
+- **Kategorier:** Hytt, Restaurang/butik, Städ, Skyltning/hitta, Teknik/wifi, Övrigt. Det finns ingen kategori för säkerhet (se T1 och T2 i 02).
+
 ## Vyer som stories hänvisar till
 | Id | Vy |
 |---|---|
@@ -16,8 +25,10 @@
 | V-5 | Överlämning |
 | V-6 | Passagerarmeddelanden (skiftledare) |
 | V-7 | Avgångens publika sida |
+| V-8 | Återkommande problem (ruttansvarig) |
+| V-9 | Arkiv och sökning |
 
-> Antagande: ett skift är 12 timmar. Det används i US-3.4 och behöver bekräftas med Robin.
+> V-8 och V-9 samt UC-7, UC-8 och UC-9 är nya och läggs till i 05-design och 03-use-cases.
 
 ---
 
@@ -47,11 +58,11 @@
 - **Use case:** UC-2
 - **Vy:** V-2, V-4
 - **Acceptanskriterier:**
-  - Givet att jag är ruttansvarig, När jag öppnar listan, Så ser jag problem från alla fartyg och terminaler på rutten.
+  - Givet att jag är ruttansvarig, När jag öppnar listan, Så ser jag problem från alla fartyg och terminaler på rutten Göteborg–Frederikshavn.
   - Givet att jag är ruttansvarig, När jag öppnar ett problem, Så finns inga knappar för att ändra eller stänga det.
 
 ### US-1.4: Logga ut
-**Som** anställd **vill jag** kunna logga ut **så att** ingen annan kan använda mitt konto på en delad enhet.
+**Som** anställd **vill jag** kunna logga ut **så att** ingen annan kan använda mitt konto.
 - **Prioritet:** Should
 - **Use case:** UC-0
 - **Vy:** V-2
@@ -63,17 +74,19 @@
 ## Epic 2: Logga problem
 
 ### US-2.1: Logga ett problem
-**Som** besättning eller hamnpersonal **vill jag** logga ett problem med plats, beskrivning och svårighetsgrad **så att** det inte glöms bort.
+**Som** besättning eller hamnpersonal **vill jag** logga ett problem med kategori, plats, svårighetsgrad och beskrivning **så att** det inte glöms bort.
 - **Prioritet:** Must
 - **Use case:** UC-1
 - **Vy:** V-3
 - **Acceptanskriterier:**
-  - Givet att jag är inloggad, När jag fyller i plats, beskrivning och svårighetsgrad och sparar, Så sparas problemet med status Öppen, tid och mitt namn och syns i listan.
-  - Givet att plats, beskrivning eller svårighetsgrad saknas, När jag sparar, Så sparas inget och det tomma fältet markeras.
+  - Givet att jag är inloggad, När jag väljer kategori, fyller i plats, svårighetsgrad och beskrivning och sparar, Så sparas problemet med status Öppen, tid och mitt namn och syns i listan.
+  - Givet att kategori, plats, svårighetsgrad eller beskrivning saknas, När jag sparar, Så sparas inget och det tomma fältet markeras.
+  - Givet att jag väljer kategori, När listan med kategorier visas, Så finns Hytt, Restaurang/butik, Städ, Skyltning/hitta, Teknik/wifi och Övrigt, men ingen kategori för säkerhet.
+  - Givet att jag väljer kategori, När listan med kategorier visas, Så visas en tydlig hänvisning till säkerhetsrapporteringen för säkerhetsärenden.
   - Givet att sparandet misslyckas, När felmeddelandet visas, Så finns det jag skrev kvar i formuläret.
 
 ### US-2.2: Ange plats i fritext
-**Som** besättning **vill jag** skriva platsen i fritext, till exempel "Däck 7, hytt 7214" eller "Bildäck", **så att** jag snabbt kan beskriva var problemet finns.
+**Som** besättning **vill jag** skriva platsen i fritext, till exempel "Däck 7, hytt 7312" eller "Bildäck", **så att** jag snabbt kan beskriva var problemet finns.
 - **Prioritet:** Must
 - **Use case:** UC-1
 - **Vy:** V-3
@@ -86,24 +99,24 @@
 - **Use case:** UC-1 (alternativt flöde 3a)
 - **Vy:** V-3
 - **Acceptanskriterier:**
-  - Givet att en passagerare påpekar ett problem, När jag loggar det, Så hanteras det i samma lista och med samma svårighetsgrader som andra problem.
+  - Givet att en passagerare påpekar ett problem, När jag loggar det, Så hanteras det i samma lista och med samma kategorier och svårighetsgrader som andra problem.
   - Givet att jag loggar ett passagerarklagomål, När jag sparar, Så sparas inga personuppgifter om passageraren.
 
-### US-2.4: Välja avgång
-**Som** besättning eller hamnpersonal **vill jag** att den aktuella avgången redan är vald, men kunna byta, **så att** problemet kopplas till rätt avgång.
+### US-2.4: Problemet kopplas till rätt avgång eller terminal
+**Som** besättning eller hamnpersonal **vill jag** att problemet automatiskt kopplas till rätt avgång eller terminal **så att** det hamnar på rätt ställe.
 - **Prioritet:** Should
 - **Use case:** UC-1 (alternativt flöde 2a)
 - **Vy:** V-3
 - **Acceptanskriterier:**
-  - Givet att jag öppnar formuläret, När det visas, Så är den aktuella avgången för mitt fartyg eller min terminal förvald.
-  - Givet att jag byter avgång, När listan med avgångar visas, Så finns bara avgångar för mitt fartyg eller min terminal.
+  - Givet att jag är besättning, När jag öppnar formuläret, Så är den aktuella avgången för mitt fartyg förvald, och jag kan bara välja avgångar för mitt fartyg.
+  - Givet att jag är hamnpersonal, När jag loggar ett problem, Så kopplas det till min terminal och inte till någon avgång.
 
 ---
 
 ## Epic 3: Följa upp problem
 
 ### US-3.1: Se öppna problem med Hög först
-**Som** skiftledare **vill jag** se alla öppna problem på mitt fartyg sorterade med Hög först **så att** jag tar hand om det allvarligaste först.
+**Som** skiftledare **vill jag** se alla öppna problem på mitt fartyg eller min terminal sorterade med Hög först **så att** jag tar hand om det allvarligaste först.
 - **Prioritet:** Must
 - **Use case:** UC-2
 - **Vy:** V-2
@@ -117,26 +130,27 @@
 - **Use case:** UC-2
 - **Vy:** V-4
 - **Acceptanskriterier:**
-  - Givet att jag väljer ett problem i listan, När detaljvyn öppnas, Så ser jag plats, beskrivning, svårighetsgrad, avgång, status, vem som loggade det och när.
+  - Givet att jag väljer ett problem i listan, När detaljvyn öppnas, Så ser jag kategori, plats, beskrivning, svårighetsgrad, avgång eller terminal, status, vem som loggade det och när.
+  - Givet att problemet är stängt, När detaljvyn öppnas, Så ser jag också vad som gjordes, vem som stängde det och när.
 
 ### US-3.3: Stänga ett problem
-**Som** skiftledare **vill jag** stänga ett problem som är löst **så att** listan bara visar det som återstår.
+**Som** skiftledare **vill jag** stänga ett problem som Åtgärdad eller Kan inte åtgärdas ombord **så att** listan bara visar det som återstår och det syns vad som hände.
 - **Prioritet:** Must
 - **Use case:** UC-3
 - **Vy:** V-4
 - **Acceptanskriterier:**
-  - Givet att jag är skiftledare och problemet är öppet på mitt fartyg, När jag väljer "Stäng" och bekräftar, Så får problemet status Stängd med tid och mitt namn, och försvinner ur listan över öppna problem.
+  - Givet att jag är skiftledare och problemet är öppet på mitt fartyg eller i min terminal, När jag väljer Åtgärdad eller Kan inte åtgärdas ombord, skriver vad som gjordes och bekräftar, Så får problemet den statusen med tid och mitt namn och försvinner ur listan över öppna problem.
+  - Givet att jag inte har skrivit vad som gjordes, När jag försöker stänga problemet, Så stängs det inte och "Skriv kort vad som gjordes" visas.
   - Givet att problemet redan har stängts av någon annan, När jag försöker stänga det, Så visas "Problemet är redan stängt".
-  - Givet att ett problem inte har stängts, När ett nytt skift börjar, Så syns det fortfarande som öppet.
 
 ### US-3.4: Se problem som legat för länge
-**Som** skiftledare **vill jag** se en markering på problem med Hög som har varit öppna längre än ett skift **så att** inget allvarligt blir liggande.
+**Som** skiftledare **vill jag** se en markering på problem med Hög som har varit öppna mer än ett skift **så att** inget allvarligt blir liggande.
 - **Prioritet:** Should
 - **Use case:** UC-2 (alternativt flöde 3a)
 - **Vy:** V-2
 - **Acceptanskriterier:**
-  - Givet att ett problem med Hög har varit öppet i mer än 12 timmar, När jag öppnar listan, Så har det en tydlig markering.
-  - Givet att ett problem har Medel eller Låg, När det har varit öppet i mer än 12 timmar, Så visas ingen markering.
+  - Givet att ett problem med Hög har följt med till minst en avgång till utan att stängas, När jag öppnar listan, Så har det en tydlig markering.
+  - Givet att ett problem har Medel eller Låg, När det har följt med till en ny avgång, Så visas ingen markering.
   - Givet att ett problem blir markerat, När det händer, Så skickas ingen e-post.
 
 ### US-3.5: Filtrera på fartyg eller terminal
@@ -154,6 +168,36 @@
 - **Vy:** V-4
 - **Acceptanskriterier:**
   - Givet att jag är skiftledare, När jag väljer en person i besättningen för ett problem, Så visas personens namn på problemet i listan.
+
+### US-3.7: Olösta problem följer med fartyget
+**Som** skiftledare **vill jag** att olösta problem följer med fartyget till nästa avgång **så att** inget försvinner vid skiftbytet.
+- **Prioritet:** Must
+- **Use case:** UC-2, UC-4
+- **Vy:** V-2
+- **Acceptanskriterier:**
+  - Givet att ett problem på fartyget fortfarande är öppet när avgången avslutas, När nästa avgång börjar, Så finns problemet kvar i fartygets lista över öppna problem.
+  - Givet att nästa skift börjar, När skiftledaren öppnar listan, Så visas de öppna problemen överst, med Hög först.
+  - Givet att ett problem hör till en terminal, När en avgång avslutas, Så ligger problemet kvar i terminalens lista tills det stängs.
+
+### US-3.8: Rätta eller ändra ett problem
+**Som** den som loggade ett problem, eller som skiftledare, **vill jag** kunna rätta ett problem **så att** uppgifterna stämmer.
+- **Prioritet:** Should
+- **Use case:** UC-7
+- **Vy:** V-4
+- **Acceptanskriterier:**
+  - Givet att jag skapade problemet och avgången inte är avslutad och överlämnad, När jag ändrar och sparar, Så sparas ändringen.
+  - Givet att jag skapade problemet men avgången är avslutad och överlämnad, När jag försöker ändra det, Så går det inte och "Problemet kan bara rättas under samma skift" visas.
+  - Givet att jag är skiftledare för fartyget eller terminalen, När jag ändrar ett problem och sparar, Så sparas ändringen.
+  - Givet att jag vill bli av med ett problem, När jag tittar efter ett sätt att ta bort det, Så finns inget sådant val. Problem tas aldrig bort, de arkiveras när de stängs.
+
+### US-3.9: Söka i arkivet
+**Som** anställd **vill jag** söka fram stängda problem **så att** jag kan se vad som hänt tidigare.
+- **Prioritet:** Should
+- **Use case:** UC-9
+- **Vy:** V-9
+- **Acceptanskriterier:**
+  - Givet att ett problem har stängts, När jag söker i arkivet, Så finns det med, minst ett år bakåt.
+  - Givet att jag söker, När resultatet visas, Så ser jag bara problem för mitt fartyg eller min terminal (ruttansvarig ser hela rutten).
 
 ---
 
@@ -183,16 +227,16 @@
 
 ### US-5.1: Publicera ett passagerarmeddelande
 **Som** skiftledare **vill jag** publicera ett meddelande på avgångens publika sida **så att** alla som reser får samma information.
-- **Prioritet:** Should
+- **Prioritet:** Could
 - **Use case:** UC-5
 - **Vy:** V-6
 - **Acceptanskriterier:**
   - Givet att jag är skiftledare, När jag skriver ett meddelande och publicerar det, Så syns det på avgångens publika sida.
-  - Givet att meddelandet är tomt eller längre än 500 tecken, När jag publicerar, Så publiceras det inte och jag får veta vad som är fel.
+  - Givet att meddelandet är tomt eller längre än 200 tecken, När jag publicerar, Så publiceras det inte och jag får veta vad som är fel.
 
 ### US-5.2: Se meddelanden som passagerare
 **Som** passagerare **vill jag** se meddelanden för min avgång utan att logga in **så att** jag vet om något påverkar resan.
-- **Prioritet:** Should
+- **Prioritet:** Could
 - **Use case:** UC-6
 - **Vy:** V-7
 - **Acceptanskriterier:**
@@ -221,12 +265,37 @@
 
 ---
 
+## Epic 7: Mönster
+
+### US-7.1: Markera återkommande problem
+**Som** ruttansvarig **vill jag** att problem som kommer tillbaka markeras som återkommande **så att** jag ser vad som inte blir lagat på riktigt.
+- **Prioritet:** Should
+- **Use case:** UC-8
+- **Vy:** V-8, V-2
+- **Acceptanskriterier:**
+  - Givet att ett problem har samma kategori och samma plats som ett annat problem inom 30 dagar, När det loggas, Så markeras det som "återkommande".
+  - Givet att platsen skrivs med andra stora eller små bokstäver eller med mellanslag i början eller slutet ("Hytt 7312" och "hytt 7312 "), När systemet jämför platserna, Så räknas de som samma plats.
+  - Givet att platsen är stavad annorlunda ("Hyt 7312"), När systemet jämför platserna, Så räknas de inte som samma plats.
+  - Givet att ett problem är markerat som återkommande, När jag är ruttansvarig och öppnar listan, Så syns markeringen.
+
+### US-7.2: Se de fem vanligaste återkommande problemen
+**Som** ruttansvarig **vill jag** se de fem vanligaste återkommande problemen per fartyg de senaste 30 dagarna **så att** jag kan beställa en riktig lagning.
+- **Prioritet:** Should
+- **Use case:** UC-8
+- **Vy:** V-8
+- **Acceptanskriterier:**
+  - Givet att jag är ruttansvarig, När jag öppnar vyn för återkommande problem, Så ser jag de fem vanligaste återkommande problemen för varje fartyg de senaste 30 dagarna.
+  - Givet att ett fartyg har färre än fem återkommande problem, När vyn visas, Så visas bara de som finns.
+  - Givet att jag inte är ruttansvarig, När jag försöker öppna vyn, Så nekas jag.
+
+---
+
 ## Sammanställning
 | Prioritet | Stories |
 |---|---|
-| Must | US-1.1, US-1.2, US-2.1, US-2.2, US-2.3, US-3.1, US-3.2, US-3.3, US-4.1, US-4.2 |
-| Should | US-1.3, US-1.4, US-2.4, US-3.4, US-5.1, US-5.2 |
-| Could | US-3.5, US-3.6, US-5.3 |
+| Must | US-1.1, US-1.2, US-2.1, US-2.2, US-2.3, US-3.1, US-3.2, US-3.3, US-3.7, US-4.1, US-4.2 |
+| Should | US-1.3, US-1.4, US-2.4, US-3.4, US-3.8, US-3.9, US-7.1, US-7.2 |
+| Could | US-3.5, US-3.6, US-5.1, US-5.2, US-5.3 |
 | Won't | US-6.1, US-6.2 |
 
 ---
@@ -239,7 +308,7 @@
 
 ### MB-2: Läsa problem på ett annat fartyg
 **Som** besättning på fartyg A **försöker jag** öppna ett problem som hör till fartyg B genom att ändra id:t i adressen.
-- **Ska nekas:** Givet att problemet hör till fartyg B, När jag begär det, Så svarar servern 404 och inga uppgifter om problemet visas. Detsamma gäller hamnpersonal som försöker läsa problem från en annan terminal eller från ett fartyg.
+- **Ska nekas:** Givet att problemet hör till fartyg B, När jag begär det, Så svarar servern 404 och inga uppgifter om problemet visas. Detsamma gäller hamnpersonal som försöker läsa problem från en annan terminal eller från ett fartyg, och skiftledare som försöker läsa eller stänga problem utanför sitt fartyg eller sin terminal.
 
 ### MB-3: Ruttansvarig försöker ändra
 **Som** ruttansvarig **försöker jag** ändra, stänga eller logga ett problem, fast jag bara har läsrätt.
@@ -256,3 +325,11 @@
 ### MB-6: Skadlig kod i ett meddelande
 **Som** inloggad skiftledare med dåliga avsikter **försöker jag** publicera ett meddelande som innehåller `<script>`-kod för att köra kod hos passagerarna.
 - **Ska nekas:** Givet att meddelandet innehåller HTML eller skript, När det visas på den publika sidan, Så visas det som vanlig text och ingen kod körs.
+
+### MB-7: Ändra ett problem efter skiftet eller någon annans problem
+**Som** besättning **försöker jag** ändra ett problem som någon annan har loggat, eller mitt eget problem efter att avgången är avslutad och överlämnad, genom att anropa API:et direkt.
+- **Ska nekas:** Givet att jag inte är skiftledare och antingen inte skapade problemet eller avgången redan är avslutad och överlämnad, När jag skickar en begäran om att ändra problemet, Så svarar servern 403 och ingenting ändras.
+
+### MB-8: Ta bort ett problem
+**Som** inloggad anställd **försöker jag** ta bort ett problem genom att anropa API:et direkt.
+- **Ska nekas:** Givet att problem aldrig får tas bort, När jag skickar en begäran om att ta bort ett problem, Så nekar servern och problemet finns kvar.

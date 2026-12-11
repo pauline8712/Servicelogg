@@ -3,7 +3,9 @@
 # Stänger också de färdiga docs-issues för Del A (#1-#7 och #9).
 #
 # Kör från repomappen:   powershell -ExecutionPolicy Bypass -File .\scripts\skapa-issues.ps1
-# Skriptet går att köra igen: issues som redan finns (samma titel) skapas inte på nytt.
+# Skriptet går att köra igen. Issues som redan finns känns igen på id:t före kolon (t.ex. "US-2.4").
+# För dem uppdateras titel, text och Priority, Size, Typ och Role. Status och Iteration rörs inte,
+# så kort som du har flyttat på boarden ligger kvar där de är.
 
 # Continue: Windows PowerShell 5.1 gör annars stderr-utskrifter från gh till fel. Fel fångas via exit-koden.
 $ErrorActionPreference = 'Continue'
@@ -66,34 +68,41 @@ function Set-Select($itemId, $fieldName, $optionName) {
     if (-not $opt) { Write-Host "  ! Alternativet '$optionName' finns inte i fältet $fieldName" -ForegroundColor Yellow; return }
     Invoke-Gh project item-edit --id $itemId --project-id $ProjectId --field-id $f.id --single-select-option-id $opt.id | Out-Null
 }
-function Set-Fields($itemId, $it) {
-    Set-Select $itemId 'Status'   'Backlog'
+function Set-Fields($itemId, $it, $isNew) {
+    if ($isNew) { Set-Select $itemId 'Status' 'Backlog' }
     Set-Select $itemId 'Priority' $it.priority
     Set-Select $itemId 'Size'     $it.size
     Set-Select $itemId 'Typ'      $it.typ
     Set-Select $itemId 'Role'     $it.role
-    Invoke-Gh project item-edit --id $itemId --project-id $ProjectId --field-id $fields['Iteration'].id --iteration-id $iterB.id | Out-Null
+    if ($isNew) { Invoke-Gh project item-edit --id $itemId --project-id $ProjectId --field-id $fields['Iteration'].id --iteration-id $iterB.id | Out-Null }
 }
 
 # --- 2. Befintliga issues (så att skriptet kan köras igen) -------------------
+# Nyckeln är det som står före första kolon i titeln, t.ex. "US-2.4" eller "Epic 7".
+function Get-Key($title) { return ($title -split ':')[0].Trim() }
 $existing = @{}
 (Invoke-Gh issue list --repo $Repo --state all --limit 300 --json 'number,title,url' | ConvertFrom-Json) |
-    ForEach-Object { $existing[$_.title] = $_ }
+    ForEach-Object { $existing[(Get-Key $_.title)] = $_ }
 
 function Ensure-Issue($it) {
-    if ($existing.ContainsKey($it.title)) {
-        Write-Host "  = finns redan: $($it.title)"
-        return $existing[$it.title]
-    }
+    $key = Get-Key $it.title
     $tmp = [System.IO.Path]::GetTempFileName()
     [System.IO.File]::WriteAllText($tmp, $it.body, $Utf8NoBom)
+    if ($existing.ContainsKey($key)) {
+        $old = $existing[$key]
+        Invoke-Gh issue edit $old.number --repo $Repo --title $it.title --body-file $tmp | Out-Null
+        Remove-Item $tmp
+        if ($old.title -ne $it.title) { Write-Host "  ~ bytte titel på #$($old.number): $($old.title) -> $($it.title)" -ForegroundColor Yellow }
+        else { Write-Host "  = uppdaterade #$($old.number) $($it.title)" }
+        return [pscustomobject]@{ number = $old.number; title = $it.title; url = $old.url; isNew = $false }
+    }
     $cmd = @('issue','create','--repo',$Repo,'--title',$it.title,'--body-file',$tmp,'--milestone',$Milestone)
     foreach ($l in $it.labels) { $cmd += @('--label', $l) }
     $url = (Invoke-Gh @cmd).Trim().Split("`n")[-1].Trim()
     Remove-Item $tmp
     $num = [int]($url -replace '.*/issues/','')
-    $obj = [pscustomobject]@{ number = $num; title = $it.title; url = $url }
-    $existing[$it.title] = $obj
+    $obj = [pscustomobject]@{ number = $num; title = $it.title; url = $url; isNew = $true }
+    $existing[$key] = $obj
     Write-Host "  + skapade #$num $($it.title)" -ForegroundColor Green
     return $obj
 }
@@ -108,7 +117,7 @@ foreach ($ep in $data.epics) {
     $iss = Ensure-Issue $ep
     $epicIssue[$ep.key] = $iss
     $item = Add-ToProject $iss
-    Set-Fields $item $ep
+    Set-Fields $item $ep $iss.isNew
 }
 
 # --- 4. Stories och missbruksberättelser som sub-issues ----------------------
@@ -127,7 +136,7 @@ foreach ($it in $data.items) {
         Write-Host "    kopplad som sub-issue till #$($parent.number)"
     }
     $item = Add-ToProject $iss
-    Set-Fields $item $it
+    Set-Fields $item $it $iss.isNew
 }
 
 # --- 5. Stäng färdiga docs-issues för Del A ----------------------------------
