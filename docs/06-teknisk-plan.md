@@ -73,7 +73,6 @@ flowchart LR
 | Metod | Endpoint | Beskrivning | Roll | Story |
 |---|---|---|---|---|
 | POST | `/api/auth/login` | Logga in, returnerar en JWT. Fel e-post och fel lösenord ger samma 401. | Alla anställda | US-1.1 |
-| POST | `/api/auth/logout` | Logga ut, tar bort cookie | Alla anställda | US-1.4 |
 | GET | `/api/me` | Inloggad användare: namn, roll, fartyg/terminal | Alla anställda | US-1.1 |
 | GET | `/api/problems?status=open` | Öppna problem för användarens fartyg eller terminal, Hög först och äldst först. Innehåller flaggorna `overdue` och `recurring`. | Alla anställda | US-1.2, US-3.1, US-3.4, US-3.7, US-7.1 |
 | GET | `/api/problems?status=open&fartygId=1` | Ruttansvarig filtrerar på fartyg eller terminal (`terminalId`) | Ruttansvarig | US-1.3, US-3.5 |
@@ -92,6 +91,8 @@ flowchart LR
 | POST | `/api/departures/{id}/messages` | Publicera ett meddelande (max 200 tecken) | Skiftledare (fartyg) | US-5.1 |
 | DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) | Skiftledare (fartyg) | US-5.3 |
 | GET | `/api/public/departures/{id}` | Publik: avgångsinfo och publicerade meddelanden. Inget annat. | Alla, ingen inloggning | US-5.2 |
+
+Det finns ingen endpoint för att logga ut. Servern sparar inga tokens, så React loggar ut genom att slänga token och visa inloggningssidan (US-1.4).
 
 Problem tas aldrig bort, de arkiveras (T11, T12). `DELETE /api/problems/{id}` finns bara för att neka: den svarar alltid 403 och ingenting tas bort (MB-8).
 
@@ -124,6 +125,8 @@ Skiftledaren är samma roll ombord och på terminalen, men visas i två kolumner
 | Läsa och skriva överlämning | ❌ | ❌ | ✅ eget fartyg | ❌ | ❌ | ❌ |
 | Publicera/ta bort passagerarmeddelande | ❌ | ❌ | ✅ eget fartygs avgångar | ❌ | ❌ | ❌ |
 | Se avgångens publika sida | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+> **Rätta i terminalen:** ett problem i terminalen har ingen avgång, så "samma skift" går inte att använda där. Hamnpersonal får därför rätta sitt eget problem i terminalen så länge det är öppet. När skiftledaren har stängt det går det inte längre. Robin svarade inte på det här, så det är mitt eget beslut.
 
 ### Vilken data ser varje roll?
 | Data | Besättning | Hamnpersonal | Skiftledare ombord | Skiftledare terminal | Ruttansvarig | Passagerare |

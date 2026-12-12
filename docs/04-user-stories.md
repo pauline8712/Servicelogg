@@ -187,6 +187,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 - **Acceptanskriterier:**
   - Givet att jag skapade problemet och avgången inte är avslutad och överlämnad, När jag ändrar och sparar, Så sparas ändringen.
   - Givet att jag skapade problemet men avgången är avslutad och överlämnad, När jag försöker ändra det, Så går det inte och "Problemet kan bara rättas under samma skift" visas.
+  - Givet att jag är hamnpersonal och skapade problemet i terminalen, När jag ändrar det medan det är öppet, Så sparas ändringen. När problemet är stängt går det inte att ändra.
   - Givet att jag är skiftledare för fartyget eller terminalen, När jag ändrar ett problem och sparar, Så sparas ändringen.
   - Givet att jag vill bli av med ett problem, När jag tittar efter ett sätt att ta bort det, Så finns inget sådant val. Problem tas aldrig bort, de arkiveras när de stängs.
 
@@ -332,4 +333,4 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 
 ### MB-8: Ta bort ett problem
 **Som** inloggad anställd **försöker jag** ta bort ett problem genom att anropa API:et direkt.
-- **Ska nekas:** Givet att problem aldrig får tas bort, När jag skickar en begäran om att ta bort ett problem, Så nekar servern och problemet finns kvar.
+- **Ska nekas:** Givet att problem aldrig får tas bort, När jag skickar en begäran om att ta bort ett problem, Så svarar servern 403 och problemet finns kvar.
