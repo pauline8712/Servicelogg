@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/src/">
+    <Project Path="backend/src/Servicelogg.Api/Servicelogg.Api.csproj" />
+    <Project Path="backend/src/Servicelogg.Application/Servicelogg.Application.csproj" />
+    <Project Path="backend/src/Servicelogg.Domain/Servicelogg.Domain.csproj" />
+    <Project Path="backend/src/Servicelogg.Infrastructure/Servicelogg.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/Servicelogg.IntegrationTests/Servicelogg.IntegrationTests.csproj" />
+    <Project Path="backend/tests/Servicelogg.UnitTests/Servicelogg.UnitTests.csproj" />
+  </Folder>
+</Solution>
