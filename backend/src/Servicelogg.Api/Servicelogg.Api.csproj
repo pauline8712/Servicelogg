@@ -10,9 +10,4 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Servicelogg.Application\Servicelogg.Application.csproj" />
-    <ProjectReference Include="..\Servicelogg.Infrastructure\Servicelogg.Infrastructure.csproj" />
-  </ItemGroup>
-
 </Project>
