@@ -188,7 +188,7 @@ flowchart LR
 - **Alternativa flöden:**
   - **2a. Skiftledare:** Skiftledaren kan ändra alla problem på sitt fartyg eller i sin terminal, oavsett vem som loggade dem och när.
 - **Felflöden:**
-  - **2b. Skiftet är slut:** Den som loggade problemet försöker ändra det efter att avgången är avslutad och överlämnad. Systemet nekar och visar "Problemet kan bara rättas under samma skift".
+  - **2b. Skiftet är slut:** Den som loggade problemet försöker ändra det efter att avgången är avslutad och överlämnad. Systemet nekar och visar "Problemet kan bara rättas under samma skift". I terminalen finns ingen avgång, så där får hamnpersonal rätta sitt eget problem så länge det är öppet. När det är stängt nekar systemet.
   - **2c. Någon annans problem:** Besättning eller hamnpersonal försöker ändra ett problem som någon annan har loggat. Systemet nekar med 403.
   - **2d. Ta bort:** Det finns inget sätt att ta bort ett problem. Ett försök via API:et nekas, och problemet finns kvar.
 
