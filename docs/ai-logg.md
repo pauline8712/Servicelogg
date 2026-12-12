@@ -8,8 +8,8 @@ Verktyg: Claude (Anthropic).
 |---|---|---|
 | 1 dec | Gav feedback på mina kundfrågor. Skrev rubriker för docs-filerna, README och tabellen i 02. Skrev en instruktionsfil för att sätta upp GitHub Project. | Skrev kundfrågorna och skickade dem till kunden. Skapade repot och Projectet och satte upp vyer och automatiseringar. |
 | 7 dec | Jämförde det jag hade gjort med kraven för Del A. | Skrev företagsbeskrivningen i 01 med egna ord och källor. Förde in kundens svar i 02. |
-| 8 dec | **01:** Förklarade begreppen intressenter, personas, problem i en mening och scope. Skrev intressenter, personas, problemet i en mening och scope, och rättade språket i min text. | Skrev stycket om problemet och källorna. |
-| 8 dec | **02:** Skrev kolumnen "Vad det ändrade" för mina tio svar. | Frågorna är mina. Ändrade formuleringen av fråga 8. |
+| 8 dec | **01:** Förklarade begreppen intressenter, personas, problem i en mening och scope. Gav mig feedback, rättade språket i min text och utvecklade texten. | Skrev kortfattat personas, intressenter och problemen. |
+| 8 dec | **02:** Förklarade mina tio svar. | Frågorna är mina. Ändrade formuleringen av fråga 8. |
 | 8 dec | **03, 04, 06:** Skrev use cases, user stories och missbruksberättelser utifrån sammanfattning| Läste igenom. Ändrade inget i sak. |
 | 8 dec | **05:** Gjorde skisser (i handritad stil, inte ritade av mig), wireframes och den klickbara prototypen. | Klickade igenom prototypen och slog på GitHub Pages. |
 | 8 dec | **GitHub Project:** Kontrollerade Projectet mot kraven, rättade fält och vyer, skrev skriptet som skapade issues och tog skärmdumparna. | Körde skriptet. Issues skapades efter deadline för Del A. |
