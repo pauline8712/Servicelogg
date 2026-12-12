@@ -19,8 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Servicelogg.Domain\Servicelogg.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Servicelogg.Application\Servicelogg.Application.csproj" />
+    <ProjectReference Include="..\..\src\Servicelogg.Api\Servicelogg.Api.csproj" />
   </ItemGroup>
 
 </Project>
