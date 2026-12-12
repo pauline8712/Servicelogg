@@ -46,14 +46,14 @@ flowchart LR
     end
 
     subgraph Server[".NET Web API"]
-        AUTH["Inloggning<br/>JWT i httpOnly-cookie"]
+        AUTH["Inloggning<br/>Identity + JWT (Bearer)"]
         CTRL["Controllers<br/>/api/..."]
         POL["Behörighet<br/>roll + fartyg/terminal"]
         SVC["Services<br/>affärsregler"]
         PUBAPI["Publik endpoint<br/>/api/public/..."]
     end
 
-    DB[("SQL Server<br/>via EF Core<br/>seedad testdata")]
+    DB[("PostgreSQL<br/>via EF Core<br/>seedad testdata")]
 
     SPA -- "HTTPS, JSON" --> AUTH
     SPA -- "HTTPS, JSON" --> CTRL
@@ -65,14 +65,14 @@ flowchart LR
 |---|---|---|
 | Frontend | React (SPA), mobilanpassad | Personalen använder mobilen ombord (persona Maria och Oskar). |
 | Backend | .NET Web API (C#) | REST-API som frontend anropar. All behörighet kontrolleras här, aldrig bara i frontend. |
-| Databas | SQL Server med Entity Framework Core och migreringar | Relationsdata (avgång, fartyg, problem) passar bra i tabeller. Testdata seedas. |
-| Inloggning | E-post och lösenord, lösenord hashas, JWT i httpOnly-cookie | Varje anrop vet vem användaren är, vilken roll den har och vilket fartyg eller vilken terminal den hör till. |
+| Databas | PostgreSQL med Entity Framework Core (Npgsql) och migreringar | Relationsdata (avgång, fartyg, problem) passar bra i tabeller. Appen driftsätts på Render, som har PostgreSQL men inte SQL Server. Testdata seedas. |
+| Inloggning | E-post och lösenord med ASP.NET Core Identity (bara kärnan, `AddIdentityCore`), som i vecka 4. Lösenord hashas med salt (PBKDF2), minst 12 tecken, och kontot låses efter 5 felförsök. Vid inloggning får användaren en JWT som skickas i headern `Authorization: Bearer …` och slutar gälla efter 15 minuter. Signeringsnyckeln ligger i `dotnet user-secrets` lokalt och i en miljövariabel på Render, aldrig i repot. | Varje anrop vet vem användaren är, vilken roll den har och vilket fartyg eller vilken terminal den hör till. Token är signerad av servern och går inte att ändra. |
 | Publik sida | Egen endpoint utan inloggning som bara returnerar avgångsinfo och meddelanden | Passagerare ska inte kunna nå interna data (MB-4). |
 
 ## API-endpoints
 | Metod | Endpoint | Beskrivning | Roll | Story |
 |---|---|---|---|---|
-| POST | `/api/auth/login` | Logga in, sätter cookie | Alla anställda | US-1.1 |
+| POST | `/api/auth/login` | Logga in, returnerar en JWT. Fel e-post och fel lösenord ger samma 401. | Alla anställda | US-1.1 |
 | POST | `/api/auth/logout` | Logga ut, tar bort cookie | Alla anställda | US-1.4 |
 | GET | `/api/me` | Inloggad användare: namn, roll, fartyg/terminal | Alla anställda | US-1.1 |
 | GET | `/api/problems?status=open` | Öppna problem för användarens fartyg eller terminal, Hög först och äldst först. Innehåller flaggorna `overdue` och `recurring`. | Alla anställda | US-1.2, US-3.1, US-3.4, US-3.7, US-7.1 |
@@ -80,6 +80,7 @@ flowchart LR
 | GET | `/api/problems/{id}` | Ett problem. 404 om det inte hör till användarens fartyg eller terminal. | Alla anställda | US-3.2 |
 | POST | `/api/problems` | Logga ett problem (kategori, plats, svårighetsgrad, beskrivning). Ombord: avgångId. I terminalen: ingen avgång. | Besättning, hamnpersonal, skiftledare | US-2.1–2.4 |
 | PUT | `/api/problems/{id}` | Ändra ett problem. Den som skapade det får rätta det samma skift, skiftledaren får alltid ändra. Annars 403. | Den som skapade, skiftledare | US-3.8 |
+| DELETE | `/api/problems/{id}` | Ta bort ett problem. Nekas alltid med 403, eftersom problem aldrig tas bort. | Ingen roll | MB-8 |
 | POST | `/api/problems/{id}/close` | Stäng ett problem med status Åtgärdad eller Kan inte åtgärdas ombord och vad som gjordes. 400 om vad som gjordes saknas, 409 om det redan är stängt. | Skiftledare (eget fartyg eller egen terminal) | US-3.3 |
 | PATCH | `/api/problems/{id}/assignee` | Tilldela en person (Could) | Skiftledare | US-3.6 |
 | GET | `/api/problems/archive?q=hytt` | Sök bland stängda problem, minst ett år bakåt | Alla anställda | US-3.9 |
@@ -92,14 +93,13 @@ flowchart LR
 | DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) | Skiftledare (fartyg) | US-5.3 |
 | GET | `/api/public/departures/{id}` | Publik: avgångsinfo och publicerade meddelanden. Inget annat. | Alla, ingen inloggning | US-5.2 |
 
-Det finns ingen endpoint för att ta bort ett problem (MB-8).
+Problem tas aldrig bort, de arkiveras (T11, T12). `DELETE /api/problems/{id}` finns bara för att neka: den svarar alltid 403 och ingenting tas bort (MB-8).
 
 **Felkoder som används**
 - **400:** valideringsfel, t.ex. tomt fält, kategori saknas, vad som gjordes saknas eller meddelande längre än 200 tecken
-- **401:** inte inloggad
-- **403:** rätt fartyg eller terminal men fel roll, eller försök att ändra efter skiftet (MB-1, MB-3, MB-5, MB-7)
+- **401:** inte inloggad, eller en token som är ändrad eller har gått ut
+- **403:** rätt fartyg eller terminal men fel roll, eller försök att ändra efter skiftet eller ta bort ett problem (MB-1, MB-3, MB-5, MB-7, MB-8)
 - **404:** problemet finns inte eller hör till ett annat fartyg eller en annan terminal (MB-2). Servern svarar 404 i stället för 403 så att man inte kan gissa sig till vilka id:n som finns.
-- **405:** försök att ta bort ett problem, eftersom det inte finns någon sådan endpoint (MB-8)
 - **409:** problemet är redan stängt
 
 ## Behörighetsmatris
