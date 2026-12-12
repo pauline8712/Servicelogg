@@ -10,25 +10,25 @@ Diagrammet är ritat i Lucidchart ("Servicelogg ER-diagram").
 |---|---|
 | RUTT | Rutten Göteborg–Frederikshavn (T4 i 02). |
 | FARTYG, TERMINAL | Fartygen och terminalerna på rutten. |
-| AVGANG | En avgång har fartyg, datum och tid och rutt (Seid 7 i kundtråden). `Avslutad` sätts när avgången är avslutad och överlämnad. |
-| ANVANDARE | Testanvändare med en roll: Besattning, Hamnpersonal, Skiftledare eller Ruttansvarig. Besättning hör till ett fartyg, hamnpersonal till en terminal, skiftledaren till ett fartyg eller en terminal, och ruttansvarig till rutten. |
+| AVGÅNG | En avgång har fartyg, datum och tid och rutt (Seid 7 i kundtråden). `Avslutad` sätts när avgången är avslutad och överlämnad. |
+| ANVÄNDARE | Testanvändare med en roll: Besättning, Hamnpersonal, Skiftledare eller Ruttansvarig. Besättning hör till ett fartyg, hamnpersonal till en terminal, skiftledaren till ett fartyg eller en terminal, och ruttansvarig till rutten. |
 | PROBLEM | Det som loggas. |
-| OVERLAMNING | Skiftledarens överlämning. Hör till en avgång, eftersom ett skift är en avgång (T6). |
+| ÖVERLÄMNING | Skiftledarens överlämning. Hör till en avgång, eftersom ett skift är en avgång (T6). |
 | PASSAGERARMEDDELANDE | Meddelanden på avgångens publika sida. |
 
 ### Viktiga regler i modellen
 - **Ett skift är en avgång** (T6 i 02).
-- **Problem ombord** hör till ett fartyg och den avgång där det loggades. **Problem i terminalen** hör till en terminal och har ingen avgång (`AvgangId` är tomt) (T7). Fartyg, terminal och avgång sätts automatiskt utifrån den som loggar, inte av användaren.
+- **Problem ombord** hör till ett fartyg och den avgång där det loggades. **Problem i terminalen** hör till en terminal och har ingen avgång (`AvgångId` är tomt) (T7). Fartyg, terminal och avgång sätts automatiskt utifrån den som loggar, inte av användaren.
 - **Fasta värden:**
   - `Kategori`: Hytt, Restaurang/butik, Städ, Skyltning/hitta, Teknik/wifi, Övrigt. Ingen kategori för säkerhet (T1, T2).
-  - `Svarighetsgrad`: Låg, Medel, Hög.
+  - `Svårighetsgrad`: Låg, Medel, Hög.
   - `Status`: Öppen, Åtgärdad, Kan inte åtgärdas ombord (T5).
 - **Stänga:** När ett problem får status Åtgärdad eller Kan inte åtgärdas ombord måste `VadSomGjordes` fyllas i (T5).
 - **Följer med fartyget:** Ett öppet problem ombord ligger kvar i fartygets lista när avgången avslutas och visas för nästa skift (T8).
-- **"Öppet mer än ett skift"** sparas inte, utan räknas ut: `Svarighetsgrad = Hög`, `Status = Öppen` och problemets avgång är avslutad. Då har problemet följt med till minst en avgång till (T6, US-3.4).
-- **Återkommande:** `ArAterkommande` sätts när problemet loggas, om ett annat problem med samma `Kategori` och samma `Plats` har loggats på samma fartyg eller i samma terminal de senaste 30 dagarna. Platsen jämförs utan hänsyn till stora eller små bokstäver och mellanslag i början eller slutet (T9).
+- **"Öppet mer än ett skift"** sparas inte, utan räknas ut: `Svårighetsgrad = Hög`, `Status = Öppen` och problemets avgång är avslutad. Då har problemet följt med till minst en avgång till (T6, US-3.4).
+- **Återkommande:** `ÄrÅterkommande` sätts när problemet loggas, om ett annat problem med samma `Kategori` och samma `Plats` har loggats på samma fartyg eller i samma terminal de senaste 30 dagarna. Platsen jämförs utan hänsyn till stora eller små bokstäver och mellanslag i början eller slutet (T9).
 - **Inget raderas.** Ett stängt problem är arkiverat och går att söka fram minst ett år bakåt (T11). Det behövs ingen egen arkivtabell. Ett meddelande som tas bort markeras med `Borttagen`.
-- **Ändringar:** `Andrad` och `AndradAvId` visar vem som senast ändrade ett problem (T12).
+- **Ändringar:** `Ändrad` och `ÄndradAvId` visar vem som senast ändrade ett problem (T12).
 - **Passagerare** finns inte i modellen. De loggar inte in och inga personuppgifter om dem sparas.
 
 ### Seedning
@@ -146,14 +146,14 @@ Mätvärdena bygger på Robins svar på vad som ska ha förändrats om en månad
 
 ### Mätvärde 1: Andel avgångar med överlämning
 - **Vad:** Andelen avslutade avgångar där skiftledaren har skrivit en överlämning till nästa skift.
-- **Hur det mäts:** Ur databasen: antal avgångar med `Avslutad` satt och minst en rad i `OVERLAMNING`, delat med alla avslutade avgångar. Räknas per vecka och fartyg.
+- **Hur det mäts:** Ur databasen: antal avgångar med `Avslutad` satt och minst en rad i `ÖVERLÄMNING`, delat med alla avslutade avgångar. Räknas per vecka och fartyg.
 - **Utgångsläge:** I dag sker överlämningen muntligt och på papperslappar, och det som inte hann åtgärdas tappas bort (Klas, fråga 1).
 - **Mål:** 100 % av avgångarna har en överlämning, så att inget olöst problem försvinner vid skiftbytet.
 - **Varför:** Det mäter Robins första punkt. När varje avgång har en överlämning och de öppna problemen följer med fartyget (T8) vet nästa skift vad som är kvar.
 
 ### Mätvärde 2: Återkommande problem per fartyg
-- **Vad:** Antalet problem som markeras som återkommande (`ArAterkommande`) per fartyg de senaste 30 dagarna, och hur många gånger samma kategori och plats har loggats.
-- **Hur det mäts:** Ur databasen: antal problem med `ArAterkommande = true` per fartyg och 30 dagar, och det högsta antalet loggningar för samma kategori och plats under samma period. Samma uppgifter som ruttansvarig ser i topp fem (US-7.2).
+- **Vad:** Antalet problem som markeras som återkommande (`ÄrÅterkommande`) per fartyg de senaste 30 dagarna, och hur många gånger samma kategori och plats har loggats.
+- **Hur det mäts:** Ur databasen: antal problem med `ÄrÅterkommande = true` per fartyg och 30 dagar, och det högsta antalet loggningar för samma kategori och plats under samma period. Samma uppgifter som ruttansvarig ser i topp fem (US-7.2).
 - **Utgångsläge:** I dag loggas ungefär 5–15 problem per avgång, och hytter och skyltar kommer tillbaka oftast (Klas, fråga 9).
 - **Mål:** Antalet återkommande problem ska minska från månad till månad, och ingen kategori och plats ska loggas tio gånger inom 30 dagar.
 - **Varför:** Det mäter Robins andra punkt, att samma hytt inte ska anmälas tio gånger utan att någon gör något. När ruttansvarig ser topp fem kan en riktig lagning beställas, och då ska antalet sjunka.
