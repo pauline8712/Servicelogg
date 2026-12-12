@@ -34,13 +34,13 @@ En persona per användarroll som loggar in i systemet.
 ### Persona 2: Oskar Nilsson – Besättning ombord
 - **Bakgrund:** 27 år, servicevärd sedan två år, arbetar i hyttavdelningen och receptionen.
 - **Arbetssituation:** Möter passagerarna direkt och är ofta den som först får höra klagomålen, till exempel att duschen i hytt 7214 inte fungerar. Har mycket att göra under på- och avstigning.
-- **Mål:** Logga ett problem på under en minut med plats (däck och hyttnummer eller område), beskrivning och svårighetsgrad, och sedan gå vidare med sitt arbete.
+- **Mål:** Logga ett problem på under en minut med kategori, plats (däck och hyttnummer eller område), beskrivning och svårighetsgrad, och sedan gå vidare med sitt arbete.
 - **Frustrationer:** Han skriver ner klagomål på lappar som försvinner. Han vet inte om ett problem redan är rapporterat, och passagerare frågar varför ingenting har hänt.
 
 ### Persona 3: Lena Johansson – Hamnpersonal
 - **Bakgrund:** 35 år, arbetar i terminalen i Göteborg med incheckning och ombordstigning.
 - **Arbetssituation:** Arbetar på land med flera avgångar per dag. Hennes problem handlar om skyltar, incheckningen och väntehallen, inte om hytter.
-- **Mål:** Logga problem i terminalen och se en lista med bara sin terminals problem, utan att behöva sålla bland fartygens problem.
+- **Mål:** Logga problem i terminalen med kategori, plats, beskrivning och svårighetsgrad, och se en lista med bara sin terminals problem, utan att behöva sålla bland fartygens problem.
 - **Frustrationer:** Problem i terminalen faller mellan stolarna eftersom ingen samlad lista finns. Hon får sällan veta om något hon rapporterat har åtgärdats.
 
 ### Persona 4: Johan Berg – Ruttansvarig

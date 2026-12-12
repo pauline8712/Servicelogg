@@ -387,7 +387,7 @@ function saveProblem() {
   const recurring = state.problems.some(p => p.unit === u.unit && p.kat === f.kat && normPlats(p.plats) === normPlats(f.plats) && p.hoursAgo <= 30 * 24);
   state.problems.push({ id: state.nextId++, unit: u.unit, ...f, dep: u.unit === 'ship' ? f.dep : null, hoursAgo: 0, by: u.name, status: 'Öppen', recurring });
   state.form = {};
-  go('list', { toast: 'Problemet är sparat.' + (recurring ? ' Det är markerat som återkommande.' : '') });
+  go('list', { toast: 'Problemet är sparat.' });
 }
 function closeProblem() {
   const st = (document.querySelector('input[name=st]:checked') || {}).value;

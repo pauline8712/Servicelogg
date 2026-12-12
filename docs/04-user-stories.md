@@ -28,7 +28,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 | V-8 | Återkommande problem (ruttansvarig) |
 | V-9 | Arkiv och sökning |
 
-> V-8 och V-9 samt UC-7, UC-8 och UC-9 är nya och läggs till i 05-design och 03-use-cases.
+> V-8 och V-9 samt UC-7, UC-8 och UC-9 är nya och har lagts till i 05-design och 03-use-cases.
 
 ---
 
@@ -96,7 +96,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 ### US-2.3: Logga ett passagerarklagomål
 **Som** besättning **vill jag** logga ett klagomål från en passagerare som ett vanligt problem **så att** det inte bara hamnar på en lapp och glöms bort.
 - **Prioritet:** Must
-- **Use case:** UC-1 (alternativt flöde 3a)
+- **Use case:** UC-1 (alternativt flöde 6a)
 - **Vy:** V-3
 - **Acceptanskriterier:**
   - Givet att en passagerare påpekar ett problem, När jag loggar det, Så hanteras det i samma lista och med samma kategorier och svårighetsgrader som andra problem.
@@ -204,7 +204,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 ## Epic 4: Överlämning
 
 ### US-4.1: Skriva överlämning
-**Som** skiftledare **vill jag** skriva en överlämning i slutet av skiftet **så att** nästa skiftledare vet vad som återstår.
+**Som** skiftledare ombord **vill jag** skriva en överlämning i slutet av skiftet **så att** nästa skiftledare vet vad som återstår.
 - **Prioritet:** Must
 - **Use case:** UC-4
 - **Vy:** V-5
@@ -214,7 +214,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
   - Givet att kommentaren är tom, När jag sparar, Så sparas inget och "Skriv en kommentar till nästa skift" visas.
 
 ### US-4.2: Läsa överlämningen när skiftet börjar
-**Som** skiftledare som börjar ett nytt skift **vill jag** se den senaste överlämningen och de öppna problemen direkt **så att** jag vet var jag ska börja.
+**Som** skiftledare ombord som börjar ett nytt skift **vill jag** se den senaste överlämningen och de öppna problemen direkt **så att** jag vet var jag ska börja.
 - **Prioritet:** Must
 - **Use case:** UC-4 (steg 6)
 - **Vy:** V-5, V-2
@@ -226,7 +226,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
 ## Epic 5: Passagerarmeddelanden
 
 ### US-5.1: Publicera ett passagerarmeddelande
-**Som** skiftledare **vill jag** publicera ett meddelande på avgångens publika sida **så att** alla som reser får samma information.
+**Som** skiftledare ombord **vill jag** publicera ett meddelande på avgångens publika sida **så att** alla som reser får samma information.
 - **Prioritet:** Could
 - **Use case:** UC-5
 - **Vy:** V-6
@@ -244,7 +244,7 @@ Prioriteringen följer kundens svar (se T14 i [02-kundfragor](02-kundfragor.md))
   - Givet att det inte finns några meddelanden, När jag öppnar sidan, Så visas "Inga meddelanden för den här avgången".
 
 ### US-5.3: Ta bort ett passagerarmeddelande
-**Som** skiftledare **vill jag** ta bort ett meddelande som inte längre gäller **så att** passagerarna inte får fel information.
+**Som** skiftledare ombord **vill jag** ta bort ett meddelande som inte längre gäller **så att** passagerarna inte får fel information.
 - **Prioritet:** Could
 - **Use case:** UC-5 (alternativt flöde 4a)
 - **Vy:** V-6
