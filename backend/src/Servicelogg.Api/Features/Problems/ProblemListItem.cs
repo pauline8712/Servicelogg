@@ -11,4 +11,5 @@ public record ProblemListItem(
     string Status,
     DateTime Skapad,
     int? FartygId,
-    int? TerminalId);
+    int? TerminalId,
+    string Var);

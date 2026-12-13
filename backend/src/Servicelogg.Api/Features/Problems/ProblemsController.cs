@@ -50,7 +50,11 @@ public class ProblemsController(AppDbContext db) : ControllerBase
                 p.Status.ToString(),
                 p.Skapad,
                 p.FartygId,
-                p.TerminalId))
+                p.TerminalId,
+                // Namnet på fartyget eller terminalen, så att ruttansvarig ser var problemet finns
+                p.FartygId != null
+                    ? db.Fartygen.Where(f => f.Id == p.FartygId).Select(f => f.Namn).First()
+                    : db.Terminaler.Where(t => t.Id == p.TerminalId).Select(t => t.Namn).First()))
             .ToListAsync();
 
         return Ok(lista);
