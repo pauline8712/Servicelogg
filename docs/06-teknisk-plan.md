@@ -11,7 +11,8 @@ Diagrammet är ritat i Lucidchart ("Servicelogg ER-diagram").
 | RUTT | Rutten Göteborg–Frederikshavn (T4 i 02). |
 | FARTYG, TERMINAL | Fartygen och terminalerna på rutten. |
 | AVGÅNG | En avgång har fartyg, datum och tid och rutt (Seid 7 i kundtråden). `Avslutad` sätts när avgången är avslutad och överlämnad. |
-| ANVÄNDARE | Testanvändare med en roll: Besättning, Hamnpersonal, Skiftledare eller Ruttansvarig. Besättning hör till ett fartyg, hamnpersonal till en terminal, skiftledaren till ett fartyg eller en terminal, och ruttansvarig till rutten. |
+| AppUser | Testanvändarna. Klassen ärver `IdentityUser` från ASP.NET Core Identity, som i vecka 4. `Id` (string), `Email` och `PasswordHash` kommer från Identity. Själv lägger jag till `Namn`, `FartygId`, `TerminalId` och `RuttId`. Besättning hör till ett fartyg, hamnpersonal till en terminal, skiftledaren till ett fartyg eller en terminal, och ruttansvarig till rutten. |
+| IdentityRole | Rollerna Besättning, Hamnpersonal, Skiftledare och Ruttansvarig. Tabellen skapas av Identity, och kopplingen mellan användare och roll (N–N) sköts av Identity. |
 | PROBLEM | Det som loggas. |
 | ÖVERLÄMNING | Skiftledarens överlämning. Hör till en avgång, eftersom ett skift är en avgång (T6). |
 | PASSAGERARMEDDELANDE | Meddelanden på avgångens publika sida. |
@@ -29,6 +30,7 @@ Diagrammet är ritat i Lucidchart ("Servicelogg ER-diagram").
 - **Återkommande:** `ÄrÅterkommande` sätts när problemet loggas, om ett annat problem med samma `Kategori` och samma `Plats` har loggats på samma fartyg eller i samma terminal de senaste 30 dagarna. Platsen jämförs utan hänsyn till stora eller små bokstäver och mellanslag i början eller slutet (T9).
 - **Inget raderas.** Ett stängt problem är arkiverat och går att söka fram minst ett år bakåt (T11). Det behövs ingen egen arkivtabell. Ett meddelande som tas bort markeras med `Borttagen`.
 - **Ändringar:** `Ändrad` och `ÄndradAvId` visar vem som senast ändrade ett problem (T12).
+- **Användar-id är text:** Identity använder `string` som id. Därför är `SkapadAvId`, `ÄndradAvId`, `StängdAvId` och `TilldeladId` av typen `string`.
 - **Passagerare** finns inte i modellen. De loggar inte in och inga personuppgifter om dem sparas.
 
 ### Seedning
