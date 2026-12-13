@@ -44,6 +44,36 @@ public class ProblemsController(AppDbContext db) : ControllerBase
         return Ok(lista);
     }
 
+    // US-3.2: ett problem. 404 om det inte hör till användarens fartyg, terminal eller rutt (MB-2).
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ProblemDetail>> Hamta(int id)
+    {
+        var fraga = SynligaProblem();
+        if (fraga is null) return NotFound();
+
+        var detalj = await fraga
+            .Where(p => p.Id == id)
+            .Select(p => new ProblemDetail(
+                p.Id,
+                p.Kategori.ToString(),
+                p.Plats,
+                p.Beskrivning,
+                p.Svarighetsgrad.ToString(),
+                p.Status.ToString(),
+                p.FartygId != null
+                    ? db.Fartygen.Where(f => f.Id == p.FartygId).Select(f => f.Namn).First()
+                    : db.Terminaler.Where(t => t.Id == p.TerminalId).Select(t => t.Namn).First(),
+                p.Avgang != null ? p.Avgang.Avgangstid : null,
+                p.Skapad,
+                db.Users.Where(u => u.Id == p.SkapadAvId).Select(u => u.Namn).First(),
+                p.VadSomGjordes,
+                p.Stangd,
+                db.Users.Where(u => u.Id == p.StangdAvId).Select(u => u.Namn).FirstOrDefault()))
+            .FirstOrDefaultAsync();
+
+        return detalj is null ? NotFound() : Ok(detalj);
+    }
+
     // Problemen som den inloggade får se (US-1.2, US-1.3, MB-2).
     // Fartyg, terminal och rutt läses från token, aldrig från adressen.
     private IQueryable<Problem>? SynligaProblem()
