@@ -40,7 +40,7 @@ public class ProblemsController(AppDbContext db) : ControllerBase
             fraga = fraga.Where(p => p.Status == ProblemStatus.Oppen);
 
         var lista = await fraga
-            .OrderBy(p => p.Id) // sorteringen med Hög först kommer i US-3.1
+            .HogForst() // US-3.1: Hög först, äldst först inom varje nivå
             .Select(p => new ProblemListItem(
                 p.Id,
                 p.Kategori.ToString(),
