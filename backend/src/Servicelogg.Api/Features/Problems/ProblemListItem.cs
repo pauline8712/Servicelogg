@@ -6,6 +6,7 @@ public record ProblemListItem(
     int Id,
     string Kategori,
     string Plats,
+    string Beskrivning,
     string Svarighetsgrad,
     string Status,
     DateTime Skapad,

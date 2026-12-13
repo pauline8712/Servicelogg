@@ -45,6 +45,7 @@ public class ProblemsController(AppDbContext db) : ControllerBase
                 p.Id,
                 p.Kategori.ToString(),
                 p.Plats,
+                p.Beskrivning,
                 p.Svarighetsgrad.ToString(),
                 p.Status.ToString(),
                 p.Skapad,
