@@ -2,13 +2,8 @@ import { useState } from 'react';
 import { apiFetch, setOnUnauthorized } from './api/apiFetch';
 import { clearToken } from './api/session';
 import LoginPage from './LoginPage';
-
-const ROLLNAMN = {
-  Besattning: 'Besättning',
-  Hamnpersonal: 'Hamnpersonal',
-  Skiftledare: 'Skiftledare',
-  Ruttansvarig: 'Ruttansvarig',
-};
+import ProblemList from './ProblemList';
+import { ROLL } from './etiketter';
 
 export default function App() {
   const [me, setMe] = useState(null);
@@ -47,18 +42,23 @@ export default function App() {
     return (
       <>
         <LoginPage onLoggedIn={handleLoggedIn} />
-        {error && <p role="alert">{error}</p>}
+        {error && <p className="errmsg" role="alert">{error}</p>}
       </>
     );
   }
 
   return (
-    <main>
-      <p>
-        Inloggad som {me.namn} ({ROLLNAMN[me.roll] ?? me.roll})
-      </p>
-      <button onClick={handleLogout}>Logga ut</button>
-      {/* Problemlistan läggs till i US-3.1 */}
-    </main>
+    <>
+      <header className="bar">
+        <div className="top">
+          <h2>{me.roll === 'Ruttansvarig' ? 'Alla öppna problem' : 'Öppna problem'}</h2>
+          <button className="link" onClick={handleLogout}>Logga ut</button>
+        </div>
+        <div className="who">{me.namn} · {ROLL[me.roll] ?? me.roll}</div>
+      </header>
+      <main>
+        <ProblemList visaVar={me.roll === 'Ruttansvarig'} />
+      </main>
+    </>
   );
 }
