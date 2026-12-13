@@ -1,0 +1,50 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Servicelogg.Api.Data;
+using Servicelogg.Api.Domain;
+
+namespace Servicelogg.Api.Features.Problems;
+
+[ApiController]
+[Route("api/problems")]
+public class ProblemsController(AppDbContext db) : ControllerBase
+{
+    // US-1.2: listan visar bara problem för användarens fartyg eller terminal.
+    // Fartyg och terminal läses från token, aldrig från adressen,
+    // så ingen kan be om ett annat fartygs problem.
+    [HttpGet]
+    public async Task<ActionResult<List<ProblemListItem>>> Lista([FromQuery] string? status)
+    {
+        var fartygId = TillInt(User.FindFirstValue("fartyg"));
+        var terminalId = TillInt(User.FindFirstValue("terminal"));
+
+        IQueryable<Problem> fraga;
+        if (fartygId is not null)
+            fraga = db.Problemen.Where(p => p.FartygId == fartygId);
+        else if (terminalId is not null)
+            fraga = db.Problemen.Where(p => p.TerminalId == terminalId);
+        else
+            return Ok(new List<ProblemListItem>()); // Ruttansvarig: kommer i US-1.3
+
+        if (status == "open")
+            fraga = fraga.Where(p => p.Status == ProblemStatus.Oppen);
+
+        var lista = await fraga
+            .OrderBy(p => p.Id) // sorteringen med Hög först kommer i US-3.1
+            .Select(p => new ProblemListItem(
+                p.Id,
+                p.Kategori.ToString(),
+                p.Plats,
+                p.Svarighetsgrad.ToString(),
+                p.Status.ToString(),
+                p.Skapad,
+                p.FartygId,
+                p.TerminalId))
+            .ToListAsync();
+
+        return Ok(lista);
+    }
+
+    private static int? TillInt(string? varde) => int.TryParse(varde, out var tal) ? tal : null;
+}
