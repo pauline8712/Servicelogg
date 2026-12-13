@@ -16,24 +16,8 @@ public class ProblemsController(AppDbContext db) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<ProblemListItem>>> Lista([FromQuery] string? status)
     {
-        var fartygId = TillInt(User.FindFirstValue("fartyg"));
-        var terminalId = TillInt(User.FindFirstValue("terminal"));
-        var ruttId = TillInt(User.FindFirstValue("rutt"));
-
-        IQueryable<Problem> fraga;
-        if (fartygId is not null)
-            fraga = db.Problemen.Where(p => p.FartygId == fartygId);
-        else if (terminalId is not null)
-            fraga = db.Problemen.Where(p => p.TerminalId == terminalId);
-        else if (ruttId is not null)
-        {
-            // US-1.3: ruttansvarig ser alla fartyg och terminaler på sin rutt
-            var fartygPaRutten = db.Fartygen.Where(f => f.RuttId == ruttId).Select(f => (int?)f.Id);
-            var terminalerPaRutten = db.Terminaler.Where(t => t.RuttId == ruttId).Select(t => (int?)t.Id);
-            fraga = db.Problemen.Where(p =>
-                fartygPaRutten.Contains(p.FartygId) || terminalerPaRutten.Contains(p.TerminalId));
-        }
-        else
+        var fraga = SynligaProblem();
+        if (fraga is null)
             return Ok(new List<ProblemListItem>()); // användare utan fartyg, terminal eller rutt ser inget
 
         if (status == "open")
@@ -58,6 +42,28 @@ public class ProblemsController(AppDbContext db) : ControllerBase
             .ToListAsync();
 
         return Ok(lista);
+    }
+
+    // Problemen som den inloggade får se (US-1.2, US-1.3, MB-2).
+    // Fartyg, terminal och rutt läses från token, aldrig från adressen.
+    private IQueryable<Problem>? SynligaProblem()
+    {
+        var fartygId = TillInt(User.FindFirstValue("fartyg"));
+        var terminalId = TillInt(User.FindFirstValue("terminal"));
+        var ruttId = TillInt(User.FindFirstValue("rutt"));
+
+        if (fartygId is not null)
+            return db.Problemen.Where(p => p.FartygId == fartygId);
+        if (terminalId is not null)
+            return db.Problemen.Where(p => p.TerminalId == terminalId);
+        if (ruttId is not null)
+        {
+            var fartygPaRutten = db.Fartygen.Where(f => f.RuttId == ruttId).Select(f => (int?)f.Id);
+            var terminalerPaRutten = db.Terminaler.Where(t => t.RuttId == ruttId).Select(t => (int?)t.Id);
+            return db.Problemen.Where(p =>
+                fartygPaRutten.Contains(p.FartygId) || terminalerPaRutten.Contains(p.TerminalId));
+        }
+        return null;
     }
 
     private static int? TillInt(string? varde) => int.TryParse(varde, out var tal) ? tal : null;
