@@ -70,11 +70,8 @@ builder.Services.AddCors(o => o.AddPolicy(FrontendCors, p => p
 var app = builder.Build();
 
 // Skapar tabellerna och fyller en tom databas med testdata.
-// Integrationstesterna (miljön "Testing") sköter sin egen databas.
-if (!app.Environment.IsEnvironment("Testing"))
-{
-    await Seed.RunAsync(app.Services);
-}
+// Körs också i integrationstesterna, mot en PostgreSQL i Testcontainers.
+await Seed.RunAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {
