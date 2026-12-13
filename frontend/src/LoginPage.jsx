@@ -34,22 +34,29 @@ export default function LoginPage({ onLoggedIn }) {
   }
 
   return (
-    <main>
-      <h1>Servicelogg</h1>
-      <form onSubmit={handleSubmit}>
-        <label>
-          E-post
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Lösenord
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        <button type="submit" disabled={loading}>
-          {loading ? 'Loggar in…' : 'Logga in'}
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </form>
-    </main>
+    <>
+      <header className="bar">
+        <h2>Servicelogg</h2>
+        <div className="who">Logga in med ditt jobbkonto</div>
+      </header>
+      <main>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div>
+            <label htmlFor="email">E-post</label>
+            <input id="email" type="email" placeholder="namn@foretag.se" value={email}
+              onChange={(e) => setEmail(e.target.value)} required />
+          </div>
+          <div>
+            <label htmlFor="password">Lösenord</label>
+            <input id="password" type="password" value={password}
+              onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          {error && <div className="errmsg" role="alert">{error}</div>}
+          <button type="submit" className="primary" disabled={loading}>
+            {loading ? 'Loggar in…' : 'Logga in'}
+          </button>
+        </form>
+      </main>
+    </>
   );
 }
