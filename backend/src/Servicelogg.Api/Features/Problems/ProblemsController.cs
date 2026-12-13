@@ -40,16 +40,21 @@ public class ProblemsController(AppDbContext db) : ControllerBase
             fraga = fraga.Where(p => p.Status == ProblemStatus.Oppen);
 
         var lista = await fraga
-            .OrderBy(p => p.Id) // sorteringen med Hög först kommer i US-3.1
+            .HogForst() // US-3.1: Hög först, äldst först inom varje nivå
             .Select(p => new ProblemListItem(
                 p.Id,
                 p.Kategori.ToString(),
                 p.Plats,
+                p.Beskrivning,
                 p.Svarighetsgrad.ToString(),
                 p.Status.ToString(),
                 p.Skapad,
                 p.FartygId,
-                p.TerminalId))
+                p.TerminalId,
+                // Namnet på fartyget eller terminalen, så att ruttansvarig ser var problemet finns
+                p.FartygId != null
+                    ? db.Fartygen.Where(f => f.Id == p.FartygId).Select(f => f.Namn).First()
+                    : db.Terminaler.Where(t => t.Id == p.TerminalId).Select(t => t.Namn).First()))
             .ToListAsync();
 
         return Ok(lista);
