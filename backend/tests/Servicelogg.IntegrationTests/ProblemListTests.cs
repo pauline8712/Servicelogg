@@ -37,6 +37,19 @@ public class ProblemListTests(ApiFactory factory)
     }
 
     [Fact]
+    [Trait("Story", "US-1.3")]
+    public async Task Ruttansvarig_ser_hela_rutten()
+    {
+        var client = await factory.LoggedInAs("johan@servicelogg.test");
+
+        var lista = await client.GetFromJsonAsync<List<ProblemSvar>>("/api/problems?status=open");
+
+        Assert.Contains(lista!, p => p.Plats == "Hytt 7312");   // Nordvind
+        Assert.Contains(lista!, p => p.Plats == "Däck 5");      // Havsörn
+        Assert.Contains(lista!, p => p.Plats == "Incheckning"); // Terminal Göteborg
+    }
+
+    [Fact]
     public async Task Lista_utan_token_ger_401()
     {
         var client = factory.CreateClient();

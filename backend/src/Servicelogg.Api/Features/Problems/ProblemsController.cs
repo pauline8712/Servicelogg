@@ -18,14 +18,23 @@ public class ProblemsController(AppDbContext db) : ControllerBase
     {
         var fartygId = TillInt(User.FindFirstValue("fartyg"));
         var terminalId = TillInt(User.FindFirstValue("terminal"));
+        var ruttId = TillInt(User.FindFirstValue("rutt"));
 
         IQueryable<Problem> fraga;
         if (fartygId is not null)
             fraga = db.Problemen.Where(p => p.FartygId == fartygId);
         else if (terminalId is not null)
             fraga = db.Problemen.Where(p => p.TerminalId == terminalId);
+        else if (ruttId is not null)
+        {
+            // US-1.3: ruttansvarig ser alla fartyg och terminaler på sin rutt
+            var fartygPaRutten = db.Fartygen.Where(f => f.RuttId == ruttId).Select(f => (int?)f.Id);
+            var terminalerPaRutten = db.Terminaler.Where(t => t.RuttId == ruttId).Select(t => (int?)t.Id);
+            fraga = db.Problemen.Where(p =>
+                fartygPaRutten.Contains(p.FartygId) || terminalerPaRutten.Contains(p.TerminalId));
+        }
         else
-            return Ok(new List<ProblemListItem>()); // Ruttansvarig: kommer i US-1.3
+            return Ok(new List<ProblemListItem>()); // användare utan fartyg, terminal eller rutt ser inget
 
         if (status == "open")
             fraga = fraga.Where(p => p.Status == ProblemStatus.Oppen);
