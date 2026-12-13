@@ -49,6 +49,13 @@ En persona per användarroll som loggar in i systemet.
 - **Mål:** Kunna läsa alla problem på rutten, både ombord och i terminalerna, och se de fem vanligaste återkommande problemen per fartyg de senaste 30 dagarna.
 - **Frustrationer:** Han får bara höra om problem i efterhand och har ingen samlad bild. Han vill inte ändra i det personalen loggat, bara se det.
 
+### Persona 5: Karin Ek – Skiftledare i terminalen
+- **Bakgrund:** 39 år, skiftledare i Terminal Göteborg sedan fyra år.
+- **Arbetssituation:** Ansvarar för incheckning, väntehall och skyltning under sitt skift och har hamnpersonalen under sig. Rör sig mellan disken och väntehallen.
+- **Mål:** Se alla öppna problem i terminalen med Hög först, stänga det som är åtgärdat och skriva vad som gjordes (T7).
+- **Frustrationer:** Problem i terminalen hamnar mellan stolarna eftersom ingen har haft ansvar för att stänga dem.
+- **Varför en egen persona:** Skiftledare är samma roll ombord och i terminalen, men Karin hör till en terminal och har inte överlämning eller passagerarmeddelanden.
+
 ## Problemet i en mening
 Personal ombord och i hamn saknar ett gemensamt sätt att logga och följa upp serviceproblem per avgång, vilket gör att problem glöms bort vid skiftbyten och att passagerarna får sämre service.
 

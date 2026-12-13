@@ -26,6 +26,13 @@ builder.Services
 
 var app = builder.Build();
 
+// Skapar tabellerna och fyller en tom databas med testdata.
+// Integrationstesterna (miljön "Testing") sköter sin egen databas.
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await Seed.RunAsync(app.Services);
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
