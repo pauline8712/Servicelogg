@@ -3,12 +3,14 @@ import { apiFetch, setOnUnauthorized } from './api/apiFetch';
 import { clearToken } from './api/session';
 import LoginPage from './LoginPage';
 import ProblemList from './ProblemList';
+import ProblemDetail from './ProblemDetail';
 import { ROLL } from './etiketter';
 
 export default function App() {
   const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [valtId, setValtId] = useState(null);
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -34,6 +36,7 @@ export default function App() {
   function handleLogout() {
     clearToken();
     setMe(null);
+    setValtId(null);
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -47,6 +50,10 @@ export default function App() {
     );
   }
 
+  if (valtId) {
+    return <ProblemDetail id={valtId} onBack={() => setValtId(null)} onLogout={handleLogout} />;
+  }
+
   return (
     <>
       <header className="bar">
@@ -57,7 +64,7 @@ export default function App() {
         <div className="who">{me.namn} · {ROLL[me.roll] ?? me.roll}</div>
       </header>
       <main>
-        <ProblemList visaVar={me.roll === 'Ruttansvarig'} />
+        <ProblemList visaVar={me.roll === 'Ruttansvarig'} onSelect={setValtId} />
       </main>
     </>
   );

@@ -16,3 +16,13 @@ export const ROLL = {
   Skiftledare: 'Skiftledare',
   Ruttansvarig: 'Ruttansvarig',
 };
+
+export const STATUS = {
+  Oppen: 'Öppen',
+  Atgardad: 'Åtgärdad',
+  KanInteAtgardasOmbord: 'Kan inte åtgärdas ombord',
+};
+
+export function formatTid(iso) {
+  return new Date(iso).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+}
