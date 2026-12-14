@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api/apiFetch';
-import { KATEGORI, SVARIGHETSGRAD } from './etiketter';
+import { KATEGORI, SVARIGHETSGRAD, formatTid } from './etiketter';
 
-function formatTid(iso) {
-  return new Date(iso).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
-}
-
-export default function ProblemList({ visaVar }) {
+export default function ProblemList({ visaVar, onSelect }) {
   const [problem, setProblem] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -35,7 +31,13 @@ export default function ProblemList({ visaVar }) {
 
   // Listan kommer redan sorterad från API:t: Hög först, äldst först (US-3.1).
   return problem.map((p) => (
-    <div key={p.id} className="card">
+    <div
+      key={p.id}
+      className="card clickable"
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(p.id)}
+    >
       <div className="head">
         <div className="title">{p.plats}</div>
         <span className={`badge b-${p.svarighetsgrad}`}>{SVARIGHETSGRAD[p.svarighetsgrad]}</span>

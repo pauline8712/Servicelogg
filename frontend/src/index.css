@@ -31,3 +31,9 @@ input, textarea, select { font: inherit; width: 100%; padding: 9px 10px; border:
 .b-Medel { color: var(--medel); border-color: var(--medel); }
 .b-Lag { color: var(--lag); border-color: var(--lag); }
 .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+.card.clickable { cursor: pointer; }
+.card.clickable:hover { border-color: var(--ink); }
+.section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 4px; }
+dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
