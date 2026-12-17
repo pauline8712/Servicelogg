@@ -47,3 +47,5 @@ textarea { min-height: 84px; resize: vertical; }
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; }
 .modal { background: #fff; width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
 .modal h3 { margin: 0; font-size: 17px; }
+.field.err input, .field.err textarea, .field.err select, .field.err .sevs { border-color: var(--hog); }
+.field.err .sevs { border: 1.5px solid var(--hog); border-radius: 8px; }
