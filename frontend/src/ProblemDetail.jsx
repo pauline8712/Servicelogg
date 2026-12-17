@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api/apiFetch';
 import { KATEGORI, STATUS, SVARIGHETSGRAD, formatTid } from './etiketter';
+import StangDialog from './StangDialog';
 
-export default function ProblemDetail({ id, onBack, onLogout }) {
+export default function ProblemDetail({ id, roll, onBack, onLogout, onStangt }) {
   const [p, setP] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [visaStang, setVisaStang] = useState(false);
 
   useEffect(() => {
     async function hamta() {
@@ -63,9 +65,22 @@ export default function ProblemDetail({ id, onBack, onLogout }) {
                 </dl>
               </>
             )}
+            {roll === 'Skiftledare' && p.status === 'Oppen' && (
+              <button className="primary" onClick={() => setVisaStang(true)}>Stäng problemet</button>
+            )}
+            {roll === 'Ruttansvarig' && (
+              <div className="note">Du har läsbehörighet och kan inte ändra eller stänga problemet.</div>
+            )}
+            {(roll === 'Besattning' || roll === 'Hamnpersonal') && p.status === 'Oppen' && (
+              <div className="note">Skiftledaren stänger problemet när det är åtgärdat.</div>
+            )}
           </>
         )}
       </main>
+      {visaStang && (
+        <StangDialog id={id} onAvbryt={() => setVisaStang(false)}
+          onStangt={(text) => onStangt(`Problemet är stängt (${text}).`)} />
+      )}
     </>
   );
 }

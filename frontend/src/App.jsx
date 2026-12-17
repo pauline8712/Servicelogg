@@ -11,6 +11,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [valtId, setValtId] = useState(null);
+  const [toast, setToast] = useState('');
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -37,6 +38,7 @@ export default function App() {
     clearToken();
     setMe(null);
     setValtId(null);
+    setToast('');
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -51,7 +53,15 @@ export default function App() {
   }
 
   if (valtId) {
-    return <ProblemDetail id={valtId} onBack={() => setValtId(null)} onLogout={handleLogout} />;
+    return (
+      <ProblemDetail
+        id={valtId}
+        roll={me.roll}
+        onBack={() => setValtId(null)}
+        onLogout={handleLogout}
+        onStangt={(text) => { setToast(text); setValtId(null); }}
+      />
+    );
   }
 
   return (
@@ -64,7 +74,11 @@ export default function App() {
         <div className="who">{me.namn} · {ROLL[me.roll] ?? me.roll}</div>
       </header>
       <main>
-        <ProblemList visaVar={me.roll === 'Ruttansvarig'} onSelect={setValtId} />
+        {toast && <div className="toast">{toast}</div>}
+        <ProblemList
+          visaVar={me.roll === 'Ruttansvarig'}
+          onSelect={(id) => { setToast(''); setValtId(id); }}
+        />
       </main>
     </>
   );
