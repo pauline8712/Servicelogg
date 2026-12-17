@@ -75,6 +75,64 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
         return detalj is null ? NotFound() : Ok(detalj);
     }
 
+    // US-2.1–2.3: logga ett problem. Ruttansvarig har bara läsrätt och får 403 (MB-3).
+    [HttpPost]
+    [Authorize(Roles = $"{Seed.Besattning},{Seed.Hamnpersonal},{Seed.Skiftledare}")]
+    public async Task<IActionResult> Skapa(NyttProblemRequest request)
+    {
+        var fel = request.Validera();
+        if (fel.Count > 0)
+        {
+            foreach (var (falt, meddelande) in fel)
+                ModelState.AddModelError(falt, meddelande);
+            return ValidationProblem(ModelState); // 400 med ett fel per fält
+        }
+
+        var nu = time.GetUtcNow().UtcDateTime;
+        var problem = new Problem
+        {
+            Kategori = Enum.Parse<Kategori>(request.Kategori!),
+            Plats = request.Plats!.Trim(),
+            Svarighetsgrad = Enum.Parse<Svarighetsgrad>(request.Svarighetsgrad!),
+            Beskrivning = request.Beskrivning!.Trim(),
+            Skapad = nu,
+            SkapadAvId = User.FindFirstValue("sub")!
+        };
+
+        // Fartyg eller terminal tas från token, aldrig från React.
+        var fartygId = TillInt(User.FindFirstValue("fartyg"));
+        var terminalId = TillInt(User.FindFirstValue("terminal"));
+        if (fartygId is not null)
+        {
+            // Den aktuella avgången: senaste som har startat men inte avslutats, annars nästa kommande.
+            var avgang =
+                await db.Avgangar
+                    .Where(a => a.FartygId == fartygId && a.Avslutad == null && a.Avgangstid <= nu)
+                    .OrderByDescending(a => a.Avgangstid).FirstOrDefaultAsync()
+                ?? await db.Avgangar
+                    .Where(a => a.FartygId == fartygId && a.Avslutad == null)
+                    .OrderBy(a => a.Avgangstid).FirstOrDefaultAsync();
+            if (avgang is null)
+                return Problem(detail: "Det finns ingen avgång för fartyget", statusCode: StatusCodes.Status409Conflict);
+
+            problem.FartygId = fartygId;
+            problem.AvgangId = avgang.Id;
+        }
+        else if (terminalId is not null)
+        {
+            problem.TerminalId = terminalId; // i terminalen: ingen avgång
+        }
+        else
+        {
+            return Forbid();
+        }
+
+        db.Problemen.Add(problem);
+        await db.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(Hamta), new { id = problem.Id }, new { problem.Id });
+    }
+
     // US-3.3: skiftledaren stänger ett problem på sitt fartyg eller i sin terminal.
     // Andra roller får 403 (MB-1, MB-3). Problem utanför eget område ger 404 (MB-2).
     [HttpPost("{id:int}/close")]
