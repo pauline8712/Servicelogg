@@ -4,6 +4,7 @@ import { clearToken } from './api/session';
 import LoginPage from './LoginPage';
 import ProblemList from './ProblemList';
 import ProblemDetail from './ProblemDetail';
+import NyttProblem from './NyttProblem';
 import { ROLL } from './etiketter';
 
 export default function App() {
@@ -12,6 +13,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [valtId, setValtId] = useState(null);
   const [toast, setToast] = useState('');
+  const [nytt, setNytt] = useState(false);
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -39,6 +41,7 @@ export default function App() {
     setMe(null);
     setValtId(null);
     setToast('');
+    setNytt(false);
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -49,6 +52,17 @@ export default function App() {
         <LoginPage onLoggedIn={handleLoggedIn} />
         {error && <p className="errmsg" role="alert">{error}</p>}
       </>
+    );
+  }
+
+  if (nytt) {
+    return (
+      <NyttProblem
+        ombord={me.fartygId != null}
+        onSparat={() => { setNytt(false); setToast('Problemet är sparat.'); }}
+        onAvbryt={() => setNytt(false)}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -75,6 +89,11 @@ export default function App() {
       </header>
       <main>
         {toast && <div className="toast">{toast}</div>}
+        {me.roll === 'Ruttansvarig' ? (
+          <div className="note">Du har läsbehörighet. Du kan inte logga, ändra eller stänga problem.</div>
+        ) : (
+          <button className="primary" onClick={() => { setToast(''); setNytt(true); }}>+ Nytt problem</button>
+        )}
         <ProblemList
           visaVar={me.roll === 'Ruttansvarig'}
           onSelect={(id) => { setToast(''); setValtId(id); }}
