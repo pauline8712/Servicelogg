@@ -78,7 +78,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
 }
 
-app.UseHttpsRedirection();
+// På Render sköts HTTPS före appen, och anropen kommer in som http.
+// HTTPS-omdirigering i appen skulle då ge en oändlig loop, så den används bara lokalt.
+if (app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 app.UseCors(FrontendCors);
 app.UseAuthentication();
 app.UseAuthorization();
