@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Servicelogg.Api.Data;
@@ -8,7 +9,7 @@ namespace Servicelogg.Api.Features.Problems;
 
 [ApiController]
 [Route("api/problems")]
-public class ProblemsController(AppDbContext db) : ControllerBase
+public class ProblemsController(AppDbContext db, TimeProvider time) : ControllerBase
 {
     // US-1.2: listan visar bara problem för användarens fartyg eller terminal.
     // Fartyg och terminal läses från token, aldrig från adressen,
@@ -73,6 +74,36 @@ public class ProblemsController(AppDbContext db) : ControllerBase
 
         return detalj is null ? NotFound() : Ok(detalj);
     }
+
+    // US-3.3: skiftledaren stänger ett problem på sitt fartyg eller i sin terminal.
+    // Andra roller får 403 (MB-1, MB-3). Problem utanför eget område ger 404 (MB-2).
+    [HttpPost("{id:int}/close")]
+    [Authorize(Roles = Seed.Skiftledare)]
+    public async Task<IActionResult> Stang(int id, StangRequest request)
+    {
+        var fraga = SynligaProblem();
+        var problem = fraga is null ? null : await fraga.FirstOrDefaultAsync(p => p.Id == id);
+        if (problem is null) return NotFound();
+
+        if (problem.Status != ProblemStatus.Oppen)
+            return Problem(detail: "Problemet är redan stängt", statusCode: StatusCodes.Status409Conflict);
+
+        var fel = request.Validera();
+        if (fel is not null)
+            return Problem(detail: fel, statusCode: StatusCodes.Status400BadRequest);
+
+        problem.Status = Enum.Parse<ProblemStatus>(request.Status!);
+        problem.VadSomGjordes = request.VadSomGjordes!.Trim();
+        problem.Stangd = time.GetUtcNow().UtcDateTime;
+        problem.StangdAvId = User.FindFirstValue("sub");
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    // MB-8: problem tas aldrig bort. Alla som försöker får 403, och ingenting ändras.
+    [HttpDelete("{id:int}")]
+    public IActionResult TaBort(int id) => StatusCode(StatusCodes.Status403Forbidden);
 
     // Problemen som den inloggade får se (US-1.2, US-1.3, MB-2).
     // Fartyg, terminal och rutt läses från token, aldrig från adressen.
