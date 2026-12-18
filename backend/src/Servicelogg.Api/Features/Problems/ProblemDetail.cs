@@ -14,4 +14,5 @@ public record ProblemDetail(
     string SkapadAv,
     string? VadSomGjordes,
     DateTime? Stangd,
-    string? StangdAv);
+    string? StangdAv,
+    bool KanAndras);

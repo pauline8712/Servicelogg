@@ -19,6 +19,7 @@ export default function App() {
   const [nytt, setNytt] = useState(false);
   const [overlamning, setOverlamning] = useState(false);
   const [meddelandeVy, setMeddelandeVy] = useState(false);
+  const [andraProblem, setAndraProblem] = useState(null);
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -49,6 +50,7 @@ export default function App() {
     setNytt(false);
     setOverlamning(false);
     setMeddelandeVy(false);
+    setAndraProblem(null);
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -59,6 +61,18 @@ export default function App() {
         <LoginPage onLoggedIn={handleLoggedIn} />
         {error && <p className="errmsg" role="alert">{error}</p>}
       </>
+    );
+  }
+
+  if (andraProblem) {
+    return (
+      <NyttProblem
+        befintlig={andraProblem}
+        ombord={me.fartygId != null}
+        onSparat={() => setAndraProblem(null)}
+        onAvbryt={() => setAndraProblem(null)}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -98,6 +112,7 @@ export default function App() {
         onBack={() => setValtId(null)}
         onLogout={handleLogout}
         onStangt={(text) => { setToast(text); setValtId(null); }}
+        onAndra={setAndraProblem}
       />
     );
   }

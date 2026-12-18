@@ -3,7 +3,7 @@ import { apiFetch } from './api/apiFetch';
 import { KATEGORI, STATUS, SVARIGHETSGRAD, formatTid } from './etiketter';
 import StangDialog from './StangDialog';
 
-export default function ProblemDetail({ id, roll, onBack, onLogout, onStangt }) {
+export default function ProblemDetail({ id, roll, onBack, onLogout, onStangt, onAndra }) {
   const [p, setP] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,6 +65,7 @@ export default function ProblemDetail({ id, roll, onBack, onLogout, onStangt }) 
                 </dl>
               </>
             )}
+            {p.kanAndras && <button onClick={() => onAndra(p)}>Ändra</button>}
             {roll === 'Skiftledare' && p.status === 'Oppen' && (
               <button className="primary" onClick={() => setVisaStang(true)}>Stäng problemet</button>
             )}

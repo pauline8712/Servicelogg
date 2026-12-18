@@ -52,6 +52,10 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
         var fraga = SynligaProblem();
         if (fraga is null) return NotFound();
 
+        var anvandarId = User.FindFirstValue("sub");
+        var arSkiftledare = User.IsInRole(Seed.Skiftledare);
+        var arRuttansvarig = User.IsInRole(Seed.Ruttansvarig);
+
         var detalj = await fraga
             .Where(p => p.Id == id)
             .Select(p => new ProblemDetail(
@@ -69,7 +73,11 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
                 db.Users.Where(u => u.Id == p.SkapadAvId).Select(u => u.Namn).First(),
                 p.VadSomGjordes,
                 p.Stangd,
-                db.Users.Where(u => u.Id == p.StangdAvId).Select(u => u.Namn).FirstOrDefault()))
+                db.Users.Where(u => u.Id == p.StangdAvId).Select(u => u.Namn).FirstOrDefault(),
+                // Samma regler som i PUT (UC-7), så att React vet om "Ändra" ska visas.
+                !arRuttansvarig && (arSkiftledare ||
+                    (p.SkapadAvId == anvandarId &&
+                     (p.AvgangId == null ? p.Status == ProblemStatus.Oppen : p.Avgang!.Avslutad == null)))))
             .FirstOrDefaultAsync();
 
         return detalj is null ? NotFound() : Ok(detalj);
