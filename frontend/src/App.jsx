@@ -5,6 +5,8 @@ import LoginPage from './LoginPage';
 import ProblemList from './ProblemList';
 import ProblemDetail from './ProblemDetail';
 import NyttProblem from './NyttProblem';
+import Overlamning from './Overlamning';
+import SenasteOverlamning from './SenasteOverlamning';
 import { ROLL } from './etiketter';
 
 export default function App() {
@@ -14,6 +16,7 @@ export default function App() {
   const [valtId, setValtId] = useState(null);
   const [toast, setToast] = useState('');
   const [nytt, setNytt] = useState(false);
+  const [overlamning, setOverlamning] = useState(false);
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -42,6 +45,7 @@ export default function App() {
     setValtId(null);
     setToast('');
     setNytt(false);
+    setOverlamning(false);
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -52,6 +56,19 @@ export default function App() {
         <LoginPage onLoggedIn={handleLoggedIn} />
         {error && <p className="errmsg" role="alert">{error}</p>}
       </>
+    );
+  }
+
+  if (overlamning) {
+    return (
+      <Overlamning
+        onSparat={() => {
+          setOverlamning(false);
+          setToast('Överlämningen är sparad och avgången är avslutad. Öppna problem följer med fartyget.');
+        }}
+        onAvbryt={() => setOverlamning(false)}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -89,10 +106,14 @@ export default function App() {
       </header>
       <main>
         {toast && <div className="toast">{toast}</div>}
+        {me.roll === 'Skiftledare' && me.fartygId != null && <SenasteOverlamning key={toast} />}
         {me.roll === 'Ruttansvarig' ? (
           <div className="note">Du har läsbehörighet. Du kan inte logga, ändra eller stänga problem.</div>
         ) : (
           <button className="primary" onClick={() => { setToast(''); setNytt(true); }}>+ Nytt problem</button>
+        )}
+        {me.roll === 'Skiftledare' && me.fartygId != null && (
+          <button onClick={() => { setToast(''); setOverlamning(true); }}>Skriv överlämning</button>
         )}
         <ProblemList
           visaVar={me.roll === 'Ruttansvarig'}
