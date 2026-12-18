@@ -104,14 +104,7 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
         var terminalId = TillInt(User.FindFirstValue("terminal"));
         if (fartygId is not null)
         {
-            // Den aktuella avgången: senaste som har startat men inte avslutats, annars nästa kommande.
-            var avgang =
-                await db.Avgangar
-                    .Where(a => a.FartygId == fartygId && a.Avslutad == null && a.Avgangstid <= nu)
-                    .OrderByDescending(a => a.Avgangstid).FirstOrDefaultAsync()
-                ?? await db.Avgangar
-                    .Where(a => a.FartygId == fartygId && a.Avslutad == null)
-                    .OrderBy(a => a.Avgangstid).FirstOrDefaultAsync();
+            var avgang = await AktuellAvgang.HamtaAsync(db, fartygId.Value, nu);
             if (avgang is null)
                 return Problem(detail: "Det finns ingen avgång för fartyget", statusCode: StatusCodes.Status409Conflict);
 
