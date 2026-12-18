@@ -52,6 +52,10 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
         var fraga = SynligaProblem();
         if (fraga is null) return NotFound();
 
+        var anvandarId = User.FindFirstValue("sub");
+        var arSkiftledare = User.IsInRole(Seed.Skiftledare);
+        var arRuttansvarig = User.IsInRole(Seed.Ruttansvarig);
+
         var detalj = await fraga
             .Where(p => p.Id == id)
             .Select(p => new ProblemDetail(
@@ -69,7 +73,11 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
                 db.Users.Where(u => u.Id == p.SkapadAvId).Select(u => u.Namn).First(),
                 p.VadSomGjordes,
                 p.Stangd,
-                db.Users.Where(u => u.Id == p.StangdAvId).Select(u => u.Namn).FirstOrDefault()))
+                db.Users.Where(u => u.Id == p.StangdAvId).Select(u => u.Namn).FirstOrDefault(),
+                // Samma regler som i PUT (UC-7), så att React vet om "Ändra" ska visas.
+                !arRuttansvarig && (arSkiftledare ||
+                    (p.SkapadAvId == anvandarId &&
+                     (p.AvgangId == null ? p.Status == ProblemStatus.Oppen : p.Avgang!.Avslutad == null)))))
             .FirstOrDefaultAsync();
 
         return detalj is null ? NotFound() : Ok(detalj);
@@ -124,6 +132,54 @@ public class ProblemsController(AppDbContext db, TimeProvider time) : Controller
         await db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(Hamta), new { id = problem.Id }, new { problem.Id });
+    }
+
+    // US-3.8 och MB-7 (UC-7): ändra ett problem.
+    // Ruttansvarig har bara läsrätt och får 403 (MB-3).
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = $"{Seed.Besattning},{Seed.Hamnpersonal},{Seed.Skiftledare}")]
+    public async Task<IActionResult> Andra(int id, NyttProblemRequest request)
+    {
+        var fraga = SynligaProblem();
+        var problem = fraga is null ? null : await fraga.Include(p => p.Avgang).FirstOrDefaultAsync(p => p.Id == id);
+        if (problem is null) return NotFound(); // utanför eget fartyg eller egen terminal (MB-2)
+
+        var anvandarId = User.FindFirstValue("sub")!;
+        var arSkiftledare = User.IsInRole(Seed.Skiftledare);
+
+        // UC-7 2a: skiftledaren får ändra alla problem på sitt fartyg eller i sin terminal, även stängda.
+        if (!arSkiftledare)
+        {
+            // UC-7 2c och MB-7: någon annans problem
+            if (problem.SkapadAvId != anvandarId)
+                return Problem(detail: "Du kan bara ändra problem som du själv har loggat", statusCode: StatusCodes.Status403Forbidden);
+
+            // UC-7 2b och MB-7: ombord bara under samma skift
+            if (problem.Avgang is not null && problem.Avgang.Avslutad is not null)
+                return Problem(detail: "Problemet kan bara rättas under samma skift", statusCode: StatusCodes.Status403Forbidden);
+
+            // UC-7 2b: i terminalen bara så länge problemet är öppet
+            if (problem.TerminalId is not null && problem.Status != ProblemStatus.Oppen)
+                return Problem(detail: "Problemet är stängt och kan inte ändras", statusCode: StatusCodes.Status403Forbidden);
+        }
+
+        var fel = request.Validera();
+        if (fel.Count > 0)
+        {
+            foreach (var (falt, meddelande) in fel)
+                ModelState.AddModelError(falt, meddelande);
+            return ValidationProblem(ModelState);
+        }
+
+        problem.Kategori = Enum.Parse<Kategori>(request.Kategori!);
+        problem.Plats = request.Plats!.Trim();
+        problem.Svarighetsgrad = Enum.Parse<Svarighetsgrad>(request.Svarighetsgrad!);
+        problem.Beskrivning = request.Beskrivning!.Trim();
+        problem.Andrad = time.GetUtcNow().UtcDateTime;  // UC-7 steg 5: tid
+        problem.AndradAvId = anvandarId;                // och vem som ändrade
+        await db.SaveChangesAsync();
+
+        return NoContent();
     }
 
     // US-3.3: skiftledaren stänger ett problem på sitt fartyg eller i sin terminal.

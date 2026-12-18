@@ -4,8 +4,13 @@ import { KATEGORI, SVARIGHETSGRAD } from './etiketter';
 
 const TOMT = { kategori: '', plats: '', svarighetsgrad: '', beskrivning: '' };
 
-export default function NyttProblem({ ombord, onSparat, onAvbryt, onLogout }) {
-  const [form, setForm] = useState(TOMT);
+export default function NyttProblem({ ombord, befintlig, onSparat, onAvbryt, onLogout }) {
+  // Vid ändring (US-3.8) fylls formuläret i med problemets nuvarande uppgifter.
+  const [form, setForm] = useState(
+    befintlig
+      ? { kategori: befintlig.kategori, plats: befintlig.plats, svarighetsgrad: befintlig.svarighetsgrad, beskrivning: befintlig.beskrivning }
+      : TOMT,
+  );
   const [fel, setFel] = useState({});
   const [sparar, setSparar] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +29,10 @@ export default function NyttProblem({ ombord, onSparat, onAvbryt, onLogout }) {
 
     setSparar(true);
     try {
-      const response = await apiFetch('/api/problems', { method: 'POST', body: JSON.stringify(form) });
+      const response = await apiFetch(befintlig ? `/api/problems/${befintlig.id}` : '/api/problems', {
+        method: befintlig ? 'PUT' : 'POST',
+        body: JSON.stringify(form),
+      });
       if (response.ok) {
         onSparat();
         return;
@@ -53,14 +61,16 @@ export default function NyttProblem({ ombord, onSparat, onAvbryt, onLogout }) {
           <button className="link" onClick={onAvbryt}>‹ Tillbaka</button>
           <button className="link" onClick={onLogout}>Logga ut</button>
         </div>
-        <h2 style={{ marginTop: 8 }}>Nytt problem</h2>
+        <h2 style={{ marginTop: 8 }}>{befintlig ? 'Ändra problem' : 'Nytt problem'}</h2>
       </header>
       <main>
-        <div className="note">
-          {ombord
-            ? 'Problemet kopplas till den aktuella avgången för ditt fartyg.'
-            : 'Problemet kopplas till terminalen, inte till någon avgång.'}
-        </div>
+        {!befintlig && (
+          <div className="note">
+            {ombord
+              ? 'Problemet kopplas till den aktuella avgången för ditt fartyg.'
+              : 'Problemet kopplas till terminalen, inte till någon avgång.'}
+          </div>
+        )}
         <div className={klass('kategori')}>
           <label htmlFor="kategori">Kategori</label>
           <select id="kategori" value={form.kategori} onChange={(e) => andra('kategori', e.target.value)}>
