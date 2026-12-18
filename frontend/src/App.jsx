@@ -7,6 +7,7 @@ import ProblemDetail from './ProblemDetail';
 import NyttProblem from './NyttProblem';
 import Overlamning from './Overlamning';
 import SenasteOverlamning from './SenasteOverlamning';
+import Passagerarmeddelanden from './Passagerarmeddelanden';
 import { ROLL } from './etiketter';
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [nytt, setNytt] = useState(false);
   const [overlamning, setOverlamning] = useState(false);
+  const [meddelandeVy, setMeddelandeVy] = useState(false);
 
   // Vid 401 (t.ex. token har gått ut) visas inloggningen igen.
   setOnUnauthorized(() => setMe(null));
@@ -46,6 +48,7 @@ export default function App() {
     setToast('');
     setNytt(false);
     setOverlamning(false);
+    setMeddelandeVy(false);
   }
 
   if (loading) return <p>Laddar…</p>;
@@ -57,6 +60,10 @@ export default function App() {
         {error && <p className="errmsg" role="alert">{error}</p>}
       </>
     );
+  }
+
+  if (meddelandeVy) {
+    return <Passagerarmeddelanden onTillbaka={() => setMeddelandeVy(false)} onLogout={handleLogout} />;
   }
 
   if (overlamning) {
@@ -114,6 +121,9 @@ export default function App() {
         )}
         {me.roll === 'Skiftledare' && me.fartygId != null && (
           <button onClick={() => { setToast(''); setOverlamning(true); }}>Skriv överlämning</button>
+        )}
+        {me.roll === 'Skiftledare' && me.fartygId != null && (
+          <button onClick={() => { setToast(''); setMeddelandeVy(true); }}>Passagerarmeddelanden</button>
         )}
         <ProblemList
           visaVar={me.roll === 'Ruttansvarig'}
