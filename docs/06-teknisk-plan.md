@@ -87,12 +87,13 @@ flowchart LR
 | GET | `/api/problems/archive?q=hytt` | Sök bland stängda problem, minst ett år bakåt | Alla anställda | US-3.9 |
 | GET | `/api/statistics/recurring` | De fem vanligaste återkommande problemen per fartyg de senaste 30 dagarna | Ruttansvarig | US-7.2 |
 | GET | `/api/departures` | Avgångar för användarens fartyg (till formuläret) | Besättning, skiftledare | US-2.4 |
+| GET | `/api/departures/current` | Den aktuella avgången för skiftledarens fartyg (id, fartyg, tid), så att React vet var ett meddelande ska publiceras | Skiftledare (fartyg) | US-5.1 |
 | GET | `/api/handovers/latest` | Senaste överlämningen för skiftledarens fartyg | Skiftledare (fartyg) | US-4.2 |
 | POST | `/api/handovers` | Spara en överlämning för avgången. Avgången markeras som avslutad. | Skiftledare (fartyg) | US-4.1 |
-| GET | `/api/departures/{id}/messages` | Passagerarmeddelanden för en avgång | Skiftledare (fartyg) | US-5.1 |
+| GET | `/api/departures/{id}/messages` | Passagerarmeddelanden för en avgång (ej byggt: vyn läser via den publika endpointen) | Skiftledare (fartyg) | US-5.1 |
 | POST | `/api/departures/{id}/messages` | Publicera ett meddelande (max 200 tecken) | Skiftledare (fartyg) | US-5.1 |
-| DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) | Skiftledare (fartyg) | US-5.3 |
-| GET | `/api/public/departures/{id}` | Publik: avgångsinfo och publicerade meddelanden. Inget annat. | Alla, ingen inloggning | US-5.2 |
+| DELETE | `/api/messages/{id}` | Ta bort ett meddelande (markeras som borttaget) (ej byggt: US-5.3 är Could) | Skiftledare (fartyg) | US-5.3 |
+| GET | `/api/public/departures/{id}` | Publik: rutt, fartyg, avgångstid och publicerade meddelanden. Inget annat. Visas i React på adressen `?avgang={id}`. | Alla, ingen inloggning | US-5.2 |
 
 Det finns ingen endpoint för att logga ut. Servern sparar inga tokens, så React loggar ut genom att slänga token och visa inloggningssidan (US-1.4).
 
