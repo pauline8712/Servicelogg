@@ -49,3 +49,6 @@ textarea { min-height: 84px; resize: vertical; }
 .modal h3 { margin: 0; font-size: 17px; }
 .field.err input, .field.err textarea, .field.err select, .field.err .sevs { border-color: var(--hog); }
 .field.err .sevs { border: 1.5px solid var(--hog); border-radius: 8px; }
+.handover { border: 1.5px dashed var(--ink); border-radius: 8px; padding: 10px 12px; background: #fafafa; }
+.handover .title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.msgtext { white-space: pre-wrap; word-break: break-word; }
