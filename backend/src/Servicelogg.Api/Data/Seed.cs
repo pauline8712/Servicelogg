@@ -27,6 +27,7 @@ public static class Seed
 
         if (await db.Rutter.AnyAsync())
         {
+            await SakerstallAvgangarAsync(db);
             return;
         }
 
@@ -108,5 +109,17 @@ public static class Seed
 
         await userManager.AddToRoleAsync(user, roll);
         return user;
+    }
+
+    // Varje fartyg ska ha en avgång som inte är avslutad, så att besättningen kan logga problem
+    // och skiftledaren kan skriva överlämning och publicera meddelanden.
+    private static async Task SakerstallAvgangarAsync(AppDbContext db)
+    {
+        var fartygUtanAvgang = await db.Fartygen
+            .Where(f => !db.Avgangar.Any(a => a.FartygId == f.Id && a.Avslutad == null))
+            .ToListAsync();
+        foreach (var f in fartygUtanAvgang)
+            db.Avgangar.Add(new Avgang { RuttId = f.RuttId, FartygId = f.Id, Avgangstid = DateTime.UtcNow });
+        await db.SaveChangesAsync();
     }
 }
