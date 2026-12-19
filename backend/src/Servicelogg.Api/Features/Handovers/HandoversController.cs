@@ -42,6 +42,13 @@ public class HandoversController(AppDbContext db, TimeProvider time) : Controlle
 
         // UC-4 steg 5: avgången avslutas. Öppna problem hör till fartyget och ligger kvar (US-3.7).
         avgang.Avslutad = nu;
+
+        // UC-4 steg 5: problemen följer med till nästa avgång. Finns ingen, skapas den.
+        var finnsNasta = await db.Avgangar.AnyAsync(a =>
+            a.FartygId == fartygId && a.Avslutad == null && a.Id != avgang.Id);
+        if (!finnsNasta)
+            db.Avgangar.Add(new Avgang { RuttId = avgang.RuttId, FartygId = avgang.FartygId, Avgangstid = nu });
+
         await db.SaveChangesAsync();
 
         return Created("/api/handovers/latest", new { overlamning.Id });
