@@ -77,7 +77,7 @@ Skärmdumpar av boarden efter Del B finns i [docs/board/del-b](docs/board/del-b/
 
 ### Demovideo
 
-*(länk läggs till)*
+[Servicelogg – demo (Google Drive, cirka 5 min)](https://drive.google.com/file/d/1FPKc39h4JDU8yr2Bh7AMJ8Yssy5yasz4/view?usp=drivesdk)
 
 ## Del A – Förstå kunden
 - [01 – Företaget](docs/01-foretaget.md)
