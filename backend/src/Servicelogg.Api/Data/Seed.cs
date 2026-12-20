@@ -23,6 +23,12 @@ public static class Seed
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
+        // Bara för demon: om Seed:Reset är true töms databasen och fylls med testdata på nytt.
+        // Sätts tillfälligt som miljövariabel (Seed__Reset=true) i Render och tas bort direkt efteråt.
+        var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        if (config.GetValue<bool>("Seed:Reset"))
+            await db.Database.ExecuteSqlRawAsync("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+
         await db.Database.MigrateAsync();
 
         if (await db.Rutter.AnyAsync())
